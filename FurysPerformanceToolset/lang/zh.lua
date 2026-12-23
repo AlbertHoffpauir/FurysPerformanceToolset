@@ -97,7 +97,7 @@ SI_FURYSPERFORMANCETOOLSET_NOTE_SECONDS = "标有 * 的是你进入世界的那�
 SI_FURYSPERFORMANCETOOLSET_BOX_LOGIN = "录制我的下一次登录",
 SI_FURYSPERFORMANCETOOLSET_BOX_LOGIN_TIP = "记录加载过程本身以及之后的一分钟。",
 SI_FURYSPERFORMANCETOOLSET_RECORD_LOGIN = "录制我的下一次登录或重载",
-SI_FURYSPERFORMANCETOOLSET_RECORD_LOGIN_TIP = "仅一次：从本插件加载时开始录制下一次登录或重载，之后此开关会自动关闭。",
+SI_FURYSPERFORMANCETOOLSET_RECORD_LOGIN_TIP = "仅一次：从一开始录制下一次登录或重载，包括每个插件的加载。之后此开关会自动关闭。",
 SI_FURYSPERFORMANCETOOLSET_LOGIN_SECONDS = "到达后的秒数",
 SI_FURYSPERFORMANCETOOLSET_LOGIN_SECONDS_TIP = "进入世界后继续录制多久。",
 SI_FURYSPERFORMANCETOOLSET_BOX_RECORD = "录制",
@@ -117,7 +117,6 @@ SI_FURYSPERFORMANCETOOLSET_GUIDE_3_B = "秒：每一秒的帧率、这一秒最�
 SI_FURYSPERFORMANCETOOLSET_GUIDE_3_C = "“对比”把旧录制放在新录制旁边，让你看到改动带来的变化。“导出”可把任何列表复制为文本。",
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_TITLE = "须知",
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_A = "录制时游戏大约会慢一倍。这是游戏录制器造成的，不是本插件。录制后的统计需要一些时间，并分散在很多帧中完成。",
-SI_FURYSPERFORMANCETOOLSET_GUIDE_4_B = "比本插件更早加载的插件不会出现在重载录制的加载部分里。它们之后做的事都会被记录。",
 SI_FURYSPERFORMANCETOOLSET_CUT_FRAMES = "有 %d 个非常繁忙的帧未能完整读取，因此本次记录的总计偏低。",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

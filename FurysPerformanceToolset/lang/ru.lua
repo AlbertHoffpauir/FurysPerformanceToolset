@@ -97,7 +97,7 @@ SI_FURYSPERFORMANCETOOLSET_NOTE_SECONDS = "Секунда, отмеченная 
 SI_FURYSPERFORMANCETOOLSET_BOX_LOGIN = "Записать мой следующий вход",
 SI_FURYSPERFORMANCETOOLSET_BOX_LOGIN_TIP = "Ловит саму загрузку и первую минуту после неё.",
 SI_FURYSPERFORMANCETOOLSET_RECORD_LOGIN = "Записать мой следующий вход или перезагрузку",
-SI_FURYSPERFORMANCETOOLSET_RECORD_LOGIN_TIP = "Только один раз: следующий вход или перезагрузка записывается с момента загрузки этого аддона, затем этот переключатель сам выключается.",
+SI_FURYSPERFORMANCETOOLSET_RECORD_LOGIN_TIP = "Только один раз: следующий вход или перезагрузка записывается с самого начала, включая загрузку каждого аддона. Затем этот переключатель выключается сам.",
 SI_FURYSPERFORMANCETOOLSET_LOGIN_SECONDS = "Секунд после появления",
 SI_FURYSPERFORMANCETOOLSET_LOGIN_SECONDS_TIP = "Сколько запись продолжается после того, как вы оказались в мире.",
 SI_FURYSPERFORMANCETOOLSET_BOX_RECORD = "Запись",
@@ -117,7 +117,6 @@ SI_FURYSPERFORMANCETOOLSET_GUIDE_3_B = "Секунды: частота кадр�
 SI_FURYSPERFORMANCETOOLSET_GUIDE_3_C = "«Сравнить с» ставит старую запись рядом с новой, чтобы увидеть, что дало изменение. «Экспорт» копирует любой список как текст.",
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_TITLE = "Полезно знать",
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_A = "Во время записи игра работает примерно в два раза медленнее. Это регистратор игры, а не этот аддон. Подсчёт после записи занимает какое-то время и распределяется на много кадров.",
-SI_FURYSPERFORMANCETOOLSET_GUIDE_4_B = "Аддоны, которые загружаются раньше этого, не попадают в часть загрузки при записи перезагрузки. Всё, что они делают потом, попадает.",
 SI_FURYSPERFORMANCETOOLSET_CUT_FRAMES = "%d очень загруженных кадров не удалось прочитать полностью, поэтому итоги этой записи занижены.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

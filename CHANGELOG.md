@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.23.03
+- "Record my next login or reload" and "Record a reload" now record from the very start of the load, using the game's own start switch. LibFury and every addon that loads before this one are in the load part now. The switch is put back as soon as that load begins.
+
 ## 2026.12.23.02
 - A frame with more than 150,000 records (the load frame of a login or reload recording, and the worst hitches) is now read in full. Before it was cut off without a word, so a login recording showed only part of the load. If a frame still has to be cut, chat says so.
 - The result window no longer opens in the middle of a fight. It opens when the fight is over.

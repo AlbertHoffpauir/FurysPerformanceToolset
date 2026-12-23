@@ -97,7 +97,7 @@ SI_FURYSPERFORMANCETOOLSET_NOTE_SECONDS = "Die mit * markierte Sekunde ist die, 
 SI_FURYSPERFORMANCETOOLSET_BOX_LOGIN = "Meinen nächsten Login aufnehmen",
 SI_FURYSPERFORMANCETOOLSET_BOX_LOGIN_TIP = "Erfasst das Laden selbst und die erste Minute danach.",
 SI_FURYSPERFORMANCETOOLSET_RECORD_LOGIN = "Meinen nächsten Login oder mein nächstes Neuladen aufnehmen",
-SI_FURYSPERFORMANCETOOLSET_RECORD_LOGIN_TIP = "Nur einmal: Der nächste Login oder das nächste Neuladen wird ab dem Moment aufgenommen, in dem dieses Addon lädt. Danach schaltet sich dieser Schalter selbst aus.",
+SI_FURYSPERFORMANCETOOLSET_RECORD_LOGIN_TIP = "Nur einmal: Der nächste Login oder das nächste Neuladen wird von Anfang an aufgenommen, mit dem Laden jedes Addons. Danach schaltet sich dieser Schalter selbst aus.",
 SI_FURYSPERFORMANCETOOLSET_LOGIN_SECONDS = "Sekunden nach der Ankunft",
 SI_FURYSPERFORMANCETOOLSET_LOGIN_SECONDS_TIP = "Wie lange die Aufnahme weiterläuft, nachdem du in der Welt bist.",
 SI_FURYSPERFORMANCETOOLSET_BOX_RECORD = "Aufnahme",
@@ -117,7 +117,6 @@ SI_FURYSPERFORMANCETOOLSET_GUIDE_3_B = "Sekunden: die Bildrate jeder Sekunde, mi
 SI_FURYSPERFORMANCETOOLSET_GUIDE_3_C = "Vergleichen mit stellt eine ältere Aufnahme neben die neue, damit du siehst, was eine Änderung bewirkt hat. Exportieren kopiert jede Liste als Text.",
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_TITLE = "Gut zu wissen",
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_A = "Das Spiel läuft während der Aufnahme etwa doppelt so langsam. Das liegt am Rekorder des Spiels, nicht an diesem Addon. Das Auszählen danach dauert eine Weile und wird auf viele Bilder verteilt.",
-SI_FURYSPERFORMANCETOOLSET_GUIDE_4_B = "Addons, die vor diesem laden, fehlen im Ladeteil einer Neuladen-Aufnahme. Alles, was sie danach tun, ist enthalten.",
 SI_FURYSPERFORMANCETOOLSET_CUT_FRAMES = "%d sehr volle Frames konnten nicht ganz gelesen werden, daher sind die Summen dieser Aufnahme zu niedrig.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

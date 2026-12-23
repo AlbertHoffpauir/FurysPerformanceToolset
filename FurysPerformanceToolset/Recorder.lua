@@ -55,7 +55,9 @@ local function R1(ms) return math.floor(ms * 10 + 0.5) / 10 end
 -- Runs once every frame while recording. It does nothing: its record marks the frame.
 local function FrameMark() end
 
-function R.Start(seconds, kind)
+-- running = true: the game's recorder was started by the game at the very start of this load
+-- (a login recording), so it is taken over as it is and not started again.
+function R.Start(seconds, kind, running)
     if state == "recording" then
         PT.Msg(GetString(SI_FURYSPERFORMANCETOOLSET_ALREADY_RECORDING))
         return false
@@ -65,8 +67,8 @@ function R.Start(seconds, kind)
     end
     seconds = zo_clamp(zo_round(seconds or 60), 5, R.MAX_SECONDS)
     state = "recording"
-    run = { time = GetTimeStamp(), kind = kind, want = seconds }
-    StartScriptProfiler()
+    run = { time = GetTimeStamp(), kind = kind, want = seconds, fromStart = running == true }
+    if not running then StartScriptProfiler() end
     EVENT_MANAGER:RegisterForUpdate(NAME .. "Mark", 0, FrameMark)
     if kind == "login" then
         -- stops `seconds` after you arrive (R.Arrived); this is only a safety for a load that never ends

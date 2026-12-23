@@ -97,7 +97,7 @@ SI_FURYSPERFORMANCETOOLSET_NOTE_SECONDS = "La seconde marquée * est celle où t
 SI_FURYSPERFORMANCETOOLSET_BOX_LOGIN = "Enregistrer ma prochaine connexion",
 SI_FURYSPERFORMANCETOOLSET_BOX_LOGIN_TIP = "Saisit le chargement lui-même et la première minute qui suit.",
 SI_FURYSPERFORMANCETOOLSET_RECORD_LOGIN = "Enregistrer ma prochaine connexion ou mon prochain rechargement",
-SI_FURYSPERFORMANCETOOLSET_RECORD_LOGIN_TIP = "Une seule fois : la prochaine connexion ou le prochain rechargement est enregistré dès le chargement de cet addon, puis cet interrupteur s'éteint tout seul.",
+SI_FURYSPERFORMANCETOOLSET_RECORD_LOGIN_TIP = "Une seule fois : la prochaine connexion ou le prochain rechargement est enregistré dès le tout début, avec le chargement de chaque addon. Puis cet interrupteur s'éteint tout seul.",
 SI_FURYSPERFORMANCETOOLSET_LOGIN_SECONDS = "Secondes après ton arrivée",
 SI_FURYSPERFORMANCETOOLSET_LOGIN_SECONDS_TIP = "Combien de temps l'enregistrement continue une fois que tu es dans le monde.",
 SI_FURYSPERFORMANCETOOLSET_BOX_RECORD = "Enregistrement",
@@ -117,7 +117,6 @@ SI_FURYSPERFORMANCETOOLSET_GUIDE_3_B = "Secondes : les images par seconde de cha
 SI_FURYSPERFORMANCETOOLSET_GUIDE_3_C = "Comparer avec place un ancien enregistrement à côté du nouveau, pour voir l'effet d'un changement. Exporter copie n'importe quelle liste en texte.",
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_TITLE = "Bon à savoir",
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_A = "Le jeu tourne environ deux fois plus lentement pendant l'enregistrement. C'est l'enregistreur du jeu, pas cet addon. Le comptage ensuite prend un moment et est réparti sur de nombreuses images.",
-SI_FURYSPERFORMANCETOOLSET_GUIDE_4_B = "Les addons qui se chargent avant celui-ci manquent dans la partie chargement d'un enregistrement de rechargement. Tout ce qu'ils font ensuite y est.",
 SI_FURYSPERFORMANCETOOLSET_CUT_FRAMES = "%d images très chargées n'ont pas pu être lues en entier ; les totaux de cet enregistrement sont donc trop bas.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

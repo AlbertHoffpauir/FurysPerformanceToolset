@@ -97,7 +97,7 @@ SI_FURYSPERFORMANCETOOLSET_NOTE_SECONDS = "*の付いた秒はワールドに到
 SI_FURYSPERFORMANCETOOLSET_BOX_LOGIN = "次回のログインを記録",
 SI_FURYSPERFORMANCETOOLSET_BOX_LOGIN_TIP = "読み込みそのものと、その後の1分間を記録します。",
 SI_FURYSPERFORMANCETOOLSET_RECORD_LOGIN = "次回のログインまたはリロードを記録",
-SI_FURYSPERFORMANCETOOLSET_RECORD_LOGIN_TIP = "1回だけ: 次のログインまたはリロードを、このアドオンが読み込まれた時点から記録し、その後このスイッチは自動でオフになります。",
+SI_FURYSPERFORMANCETOOLSET_RECORD_LOGIN_TIP = "1回だけ: 次のログインまたはリロードを最初から記録します。各アドオンの読み込みも含まれます。その後このスイッチは自動でオフになります。",
 SI_FURYSPERFORMANCETOOLSET_LOGIN_SECONDS = "到着後の秒数",
 SI_FURYSPERFORMANCETOOLSET_LOGIN_SECONDS_TIP = "ワールドに入ってから記録を続ける時間。",
 SI_FURYSPERFORMANCETOOLSET_BOX_RECORD = "記録",
@@ -117,7 +117,6 @@ SI_FURYSPERFORMANCETOOLSET_GUIDE_3_B = "秒: 各秒のフレームレートと�
 SI_FURYSPERFORMANCETOOLSET_GUIDE_3_C = "「比較」は古い記録を新しい記録の横に並べ、変更の効果を見せます。「エクスポート」はどのリストもテキストとしてコピーします。",
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_TITLE = "知っておくと良いこと",
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_A = "記録中、ゲームはおよそ2倍遅くなります。これはゲームの記録機能によるもので、このアドオンのせいではありません。記録後の集計には少し時間がかかり、多くのフレームに分けて行われます。",
-SI_FURYSPERFORMANCETOOLSET_GUIDE_4_B = "このアドオンより先に読み込まれるアドオンは、リロード記録の読み込み部分には含まれません。その後の処理はすべて含まれます。",
 SI_FURYSPERFORMANCETOOLSET_CUT_FRAMES = "非常に重いフレーム %d 個を最後まで読めなかったため、この記録の合計は実際より低くなっています。",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

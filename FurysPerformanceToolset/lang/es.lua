@@ -97,7 +97,7 @@ SI_FURYSPERFORMANCETOOLSET_NOTE_SECONDS = "El segundo marcado con * es el segund
 SI_FURYSPERFORMANCETOOLSET_BOX_LOGIN = "Grabar mi próximo inicio de sesión",
 SI_FURYSPERFORMANCETOOLSET_BOX_LOGIN_TIP = "Capta la carga misma y el primer minuto después.",
 SI_FURYSPERFORMANCETOOLSET_RECORD_LOGIN = "Grabar mi próximo inicio de sesión o recarga",
-SI_FURYSPERFORMANCETOOLSET_RECORD_LOGIN_TIP = "Solo una vez: el próximo inicio de sesión o recarga se graba desde que carga este addon, y luego este interruptor se apaga solo.",
+SI_FURYSPERFORMANCETOOLSET_RECORD_LOGIN_TIP = "Solo una vez: el próximo inicio de sesión o recarga se graba desde el principio, con la carga de cada addon. Luego este interruptor se apaga solo.",
 SI_FURYSPERFORMANCETOOLSET_LOGIN_SECONDS = "Segundos después de llegar",
 SI_FURYSPERFORMANCETOOLSET_LOGIN_SECONDS_TIP = "Cuánto sigue la grabación una vez que estás en el mundo.",
 SI_FURYSPERFORMANCETOOLSET_BOX_RECORD = "Grabación",
@@ -117,7 +117,6 @@ SI_FURYSPERFORMANCETOOLSET_GUIDE_3_B = "Segundos: los fotogramas por segundo de 
 SI_FURYSPERFORMANCETOOLSET_GUIDE_3_C = "Comparar con pone una grabación anterior al lado de la nueva, para ver qué hizo un cambio. Exportar copia cualquier lista como texto.",
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_TITLE = "Bueno saberlo",
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_A = "El juego va unas dos veces más lento mientras graba. Es el grabador del juego, no este addon. Contar después lleva un rato y se reparte en muchos fotogramas.",
-SI_FURYSPERFORMANCETOOLSET_GUIDE_4_B = "Los addons que cargan antes que este no están en la parte de carga de una grabación de recarga. Todo lo que hacen después sí está.",
 SI_FURYSPERFORMANCETOOLSET_CUT_FRAMES = "%d fotogramas muy cargados no se pudieron leer por completo, así que los totales de esta grabación son demasiado bajos.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

@@ -1,8 +1,8 @@
-## Title: |cA08CFFFury's Performance Toolset|r |c8A86B0v2026.12.23.02|r
+## Title: |cA08CFFFury's Performance Toolset|r |c8A86B0v2026.12.23.03|r
 ## Description: Finds what slows your game: records the game's own script profiler, counts the time of every addon and function in game, and shows the frame rate of every second with the busiest addon in it. No huge saved file, no export reload, no outside viewer.
 ## Author: Furyous
-## Version: 2026.12.23.02
-## AddOnVersion: 2026122302
+## Version: 2026.12.23.03
+## AddOnVersion: 2026122303
 ## APIVersion: 101051 101052
 ## SavedVariables: FurysPerformanceToolset_SV
 ## DependsOn: LibAddonMenu-2.0>=43 LibFury>=2026122202

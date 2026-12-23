@@ -19,7 +19,7 @@ local PT = FurysPerformanceToolset
 
 PT.name    = "FurysPerformanceToolset"
 PT.title   = "Fury's Performance Toolset"
-PT.version = "2026.12.23.02"
+PT.version = "2026.12.23.03"
 
 PT.MAX_RUNS = 10
 
@@ -97,11 +97,24 @@ function PT.RecordOrStop()
     if PT.Rec.State() == "recording" then PT.Rec.Stop() else PT.Rec.Start(sv.recordSeconds, "manual") end
 end
 
+-- 2026.12.23.03 (full review, Albert: "This is important"): a login recording used to start when
+-- this addon loaded, so LibFury and every addon that loads earlier were missing from the load
+-- part. The game has its own switch that starts its recorder at the very start of the next UI
+-- load (the setting "StartLuaProfilingOnUILoad"). "Record my next login or reload" now sets it,
+-- and the load after that takes the running recording over instead of starting one. The switch
+-- is put back to off as soon as that load begins, so it never stays on.
+local LOAD_SWITCH = "StartLuaProfilingOnUILoad"
+
+function PT.SetRecordLogin(on)
+    sv.recordLogin = on == true
+    SetCVar(LOAD_SWITCH, on and "1" or "0")
+end
+
 -- "Record a reload": turns on "Record my next login" and offers the reload (never without asking).
 function PT.RecordReload()
     PT.Theme.Confirm(GetString(SI_FURYSPERFORMANCETOOLSET_RELOAD_TITLE), GetString(SI_FURYSPERFORMANCETOOLSET_RELOAD_TEXT),
         GetString(SI_FURYSPERFORMANCETOOLSET_RELOAD_YES), function()
-            sv.recordLogin = true
+            PT.SetRecordLogin(true)
             ReloadUI("ingame")
         end)
 end
@@ -126,8 +139,10 @@ local function OnAddOnLoaded(_, name)
         end
     end
     if sv.recordLogin then
-        sv.recordLogin = false   -- one time only: the next login is a normal one again
-        PT.Rec.Start(sv.loginSeconds, "login")
+        -- the game's recorder is already running when its switch was on for this load
+        local running = GetCVar(LOAD_SWITCH) == "1"
+        PT.SetRecordLogin(false)   -- one time only: the next login is a normal one again
+        PT.Rec.Start(sv.loginSeconds, "login", running)
     end
 
     PT.InitSettings()

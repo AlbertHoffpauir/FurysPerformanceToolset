@@ -98,7 +98,7 @@ SI_FURYSPERFORMANCETOOLSET_NOTE_SECONDS = "s marked * is the second you arrived 
 SI_FURYSPERFORMANCETOOLSET_BOX_LOGIN = "Record my next login",
 SI_FURYSPERFORMANCETOOLSET_BOX_LOGIN_TIP = "Catches the load itself and the first minute after it.",
 SI_FURYSPERFORMANCETOOLSET_RECORD_LOGIN = "Record my next login or reload",
-SI_FURYSPERFORMANCETOOLSET_RECORD_LOGIN_TIP = "One time only: the next login or reload is recorded from the moment this addon loads, then this switch turns itself off.",
+SI_FURYSPERFORMANCETOOLSET_RECORD_LOGIN_TIP = "One time only: the next login or reload is recorded from its very start, with every addon's own loading in it. Then this switch turns itself off.",
 SI_FURYSPERFORMANCETOOLSET_LOGIN_SECONDS = "Seconds after you arrive",
 SI_FURYSPERFORMANCETOOLSET_LOGIN_SECONDS_TIP = "How long the recording goes on after you are in the world.",
 SI_FURYSPERFORMANCETOOLSET_BOX_RECORD = "Recording",
@@ -118,7 +118,6 @@ SI_FURYSPERFORMANCETOOLSET_GUIDE_3_B = "Seconds: the frame rate of every second,
 SI_FURYSPERFORMANCETOOLSET_GUIDE_3_C = "Compare with puts an older recording beside the new one, so you see what a change did. Export copies any list as text.",
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_TITLE = "Good to know",
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_A = "The game runs about two times slower while it records. That is the game's recorder, not this addon. Counting afterwards takes a little while and is spread over many frames.",
-SI_FURYSPERFORMANCETOOLSET_GUIDE_4_B = "Addons that load before this one are not in the load part of a reload recording. Everything they do after that is.",
 SI_FURYSPERFORMANCETOOLSET_CUT_FRAMES = "%d very busy frames could not be read in full, so the totals of this recording are too low.",
 }
 for id, text in pairs(strings) do ZO_CreateStringId(id, text) end
