@@ -1,0 +1,90 @@
+<GuiXml>
+    <Controls>
+        <!-- One row of the window's list. Window.lua places and paints the cells for each view. -->
+        <Control name="FurysPerformanceToolset_Row" virtual="true" mouseEnabled="true">
+            <Dimensions x="900" y="26" />
+            <OnMouseEnter>FurysPerformanceToolset.RowEnter(self)</OnMouseEnter>
+            <OnMouseExit>FurysPerformanceToolset.RowExit(self)</OnMouseExit>
+            <OnMouseUp>FurysPerformanceToolset.RowClick(self, button, upInside)</OnMouseUp>
+            <Controls>
+                <Texture name="$(parent)Back" hidden="true" layer="BACKGROUND" level="1">
+                    <AnchorFill />
+                </Texture>
+                <Texture name="$(parent)Highlight" hidden="true" layer="BACKGROUND" level="2">
+                    <AnchorFill />
+                </Texture>
+                <Texture name="$(parent)Bar" hidden="true" layer="CONTROLS" level="1">
+                    <Dimensions x="10" y="10" />
+                </Texture>
+                <Label name="$(parent)C1" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS" verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C2" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS" verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C3" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS" verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C4" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS" verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C5" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS" verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C6" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS" verticalAlignment="CENTER" maxLineCount="1" />
+            </Controls>
+        </Control>
+
+        <!-- The main window: filled from Lua (Window.lua). -->
+        <TopLevelControl name="FurysPerformanceToolset_Window" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true">
+            <Dimensions x="960" y="700" />
+            <Anchor point="CENTER" />
+            <Controls>
+                <Backdrop name="$(parent)Bg" centerColor="0F0E1F" edgeColor="4A3D99" alpha="1">
+                    <AnchorFill />
+                    <Edge edgeSize="2" />
+                </Backdrop>
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|26|soft-shadow-thick" color="ECEAF8">
+                    <Anchor point="TOPLEFT" offsetX="20" offsetY="14" />
+                </Label>
+                <Button name="$(parent)Close" inherits="ZO_CloseButton">
+                    <Anchor point="TOPRIGHT" offsetX="-12" offsetY="12" />
+                    <OnClicked>SCENE_MANAGER:HideTopLevel(self:GetParent())</OnClicked>
+                </Button>
+            </Controls>
+        </TopLevelControl>
+
+        <!-- Export: the text, selected, for Ctrl+C. -->
+        <TopLevelControl name="FurysPerformanceToolset_Copy" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true">
+            <Dimensions x="680" y="500" />
+            <Anchor point="CENTER" />
+            <Controls>
+                <Backdrop name="$(parent)Bg" centerColor="0F0E1F" edgeColor="4A3D99" alpha="1">
+                    <AnchorFill />
+                    <Edge edgeSize="2" />
+                </Backdrop>
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|22|soft-shadow-thick" color="ECEAF8">
+                    <Anchor point="TOPLEFT" offsetX="20" offsetY="10" />
+                </Label>
+                <Button name="$(parent)Close" inherits="ZO_CloseButton">
+                    <Anchor point="TOPRIGHT" offsetX="-12" offsetY="10" />
+                    <OnClicked>SCENE_MANAGER:HideTopLevel(self:GetParent())</OnClicked>
+                </Button>
+            </Controls>
+        </TopLevelControl>
+
+        <!-- Start here: one page on how the addon works, filled from Lua (T.StartPage in LibFury).
+             The same window in every Fury addon. -->
+        <TopLevelControl name="FurysPerformanceToolset_StartHere" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true" tier="HIGH" level="10">
+            <Dimensions x="700" y="600" />
+            <Anchor point="CENTER" />
+            <Controls>
+                <Backdrop name="$(parent)Bg" centerColor="0F0E1F" edgeColor="4A3D99" alpha="1">
+                    <AnchorFill />
+                    <Edge edgeSize="2" />
+                </Backdrop>
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|26|soft-shadow-thick" color="ECEAF8" text="SI_FURYSPERFORMANCETOOLSET_START_HERE">
+                    <Anchor point="TOPLEFT" offsetX="20" offsetY="14" />
+                </Label>
+                <Button name="$(parent)Close" inherits="ZO_CloseButton">
+                    <Anchor point="TOPRIGHT" offsetX="-12" offsetY="12" />
+                    <OnClicked>SCENE_MANAGER:HideTopLevel(self:GetParent())</OnClicked>
+                </Button>
+                <Control name="$(parent)Body" inherits="ZO_ScrollContainer">
+                    <Anchor point="TOPLEFT" offsetX="20" offsetY="62" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-16" offsetY="-20" />
+                </Control>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

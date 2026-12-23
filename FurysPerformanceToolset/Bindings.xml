@@ -1,0 +1,12 @@
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="Fury's Performance Toolset">
+            <Action name="FURYSPERFORMANCETOOLSET_WINDOW">
+                <Down>FurysPerformanceToolset.ToggleWindow()</Down>
+            </Action>
+            <Action name="FURYSPERFORMANCETOOLSET_RECORD">
+                <Down>FurysPerformanceToolset.RecordOrStop()</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>
