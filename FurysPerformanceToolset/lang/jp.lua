@@ -118,5 +118,6 @@ SI_FURYSPERFORMANCETOOLSET_GUIDE_3_C = "「比較」は古い記録を新しい�
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_TITLE = "知っておくと良いこと",
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_A = "記録中、ゲームはおよそ2倍遅くなります。これはゲームの記録機能によるもので、このアドオンのせいではありません。記録後の集計には少し時間がかかり、多くのフレームに分けて行われます。",
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_B = "このアドオンより先に読み込まれるアドオンは、リロード記録の読み込み部分には含まれません。その後の処理はすべて含まれます。",
+SI_FURYSPERFORMANCETOOLSET_CUT_FRAMES = "非常に重いフレーム %d 個を最後まで読めなかったため、この記録の合計は実際より低くなっています。",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

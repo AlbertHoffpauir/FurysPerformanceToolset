@@ -1,4 +1,8 @@
 # Changelog
 
+## 2026.12.23.02
+- A frame with more than 150,000 records (the load frame of a login or reload recording, and the worst hitches) is now read in full. Before it was cut off without a word, so a login recording showed only part of the load. If a frame still has to be cut, chat says so.
+- The result window no longer opens in the middle of a fight. It opens when the fight is over.
+
 ## 2026.12.23.01
 - First build. Record a minute of play or a reload, counted in game: time per addon, the slowest functions, and frame rate per second with the busiest addon. Last 10 runs kept, Compare with, Export with tabs. One-shot "Record my next login" switch. All 7 languages.

@@ -118,5 +118,6 @@ SI_FURYSPERFORMANCETOOLSET_GUIDE_3_C = "Comparer avec place un ancien enregistre
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_TITLE = "Bon à savoir",
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_A = "Le jeu tourne environ deux fois plus lentement pendant l'enregistrement. C'est l'enregistreur du jeu, pas cet addon. Le comptage ensuite prend un moment et est réparti sur de nombreuses images.",
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_B = "Les addons qui se chargent avant celui-ci manquent dans la partie chargement d'un enregistrement de rechargement. Tout ce qu'ils font ensuite y est.",
+SI_FURYSPERFORMANCETOOLSET_CUT_FRAMES = "%d images très chargées n'ont pas pu être lues en entier ; les totaux de cet enregistrement sont donc trop bas.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

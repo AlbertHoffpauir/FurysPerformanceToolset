@@ -118,5 +118,6 @@ SI_FURYSPERFORMANCETOOLSET_GUIDE_3_C = "«Сравнить с» ставит с�
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_TITLE = "Полезно знать",
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_A = "Во время записи игра работает примерно в два раза медленнее. Это регистратор игры, а не этот аддон. Подсчёт после записи занимает какое-то время и распределяется на много кадров.",
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_B = "Аддоны, которые загружаются раньше этого, не попадают в часть загрузки при записи перезагрузки. Всё, что они делают потом, попадает.",
+SI_FURYSPERFORMANCETOOLSET_CUT_FRAMES = "%d очень загруженных кадров не удалось прочитать полностью, поэтому итоги этой записи занижены.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

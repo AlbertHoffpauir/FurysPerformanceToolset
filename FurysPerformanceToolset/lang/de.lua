@@ -118,5 +118,6 @@ SI_FURYSPERFORMANCETOOLSET_GUIDE_3_C = "Vergleichen mit stellt eine ältere Aufn
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_TITLE = "Gut zu wissen",
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_A = "Das Spiel läuft während der Aufnahme etwa doppelt so langsam. Das liegt am Rekorder des Spiels, nicht an diesem Addon. Das Auszählen danach dauert eine Weile und wird auf viele Bilder verteilt.",
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_B = "Addons, die vor diesem laden, fehlen im Ladeteil einer Neuladen-Aufnahme. Alles, was sie danach tun, ist enthalten.",
+SI_FURYSPERFORMANCETOOLSET_CUT_FRAMES = "%d sehr volle Frames konnten nicht ganz gelesen werden, daher sind die Summen dieser Aufnahme zu niedrig.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

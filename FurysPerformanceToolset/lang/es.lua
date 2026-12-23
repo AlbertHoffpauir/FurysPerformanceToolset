@@ -118,5 +118,6 @@ SI_FURYSPERFORMANCETOOLSET_GUIDE_3_C = "Comparar con pone una grabación anterio
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_TITLE = "Bueno saberlo",
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_A = "El juego va unas dos veces más lento mientras graba. Es el grabador del juego, no este addon. Contar después lleva un rato y se reparte en muchos fotogramas.",
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_B = "Los addons que cargan antes que este no están en la parte de carga de una grabación de recarga. Todo lo que hacen después sí está.",
+SI_FURYSPERFORMANCETOOLSET_CUT_FRAMES = "%d fotogramas muy cargados no se pudieron leer por completo, así que los totales de esta grabación son demasiado bajos.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

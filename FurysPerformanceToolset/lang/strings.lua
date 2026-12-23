@@ -119,5 +119,6 @@ SI_FURYSPERFORMANCETOOLSET_GUIDE_3_C = "Compare with puts an older recording bes
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_TITLE = "Good to know",
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_A = "The game runs about two times slower while it records. That is the game's recorder, not this addon. Counting afterwards takes a little while and is spread over many frames.",
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_B = "Addons that load before this one are not in the load part of a reload recording. Everything they do after that is.",
+SI_FURYSPERFORMANCETOOLSET_CUT_FRAMES = "%d very busy frames could not be read in full, so the totals of this recording are too low.",
 }
 for id, text in pairs(strings) do ZO_CreateStringId(id, text) end

@@ -21,7 +21,9 @@ PT.Rec = R
 
 local NAME = "FurysPerformanceToolsetRec"
 local BUDGET_MS = 12            -- the most work in one frame while counting
-local MAX_RECORDS = 150000      -- and never more records than this in one frame (a safety)
+local MAX_RECORDS = 150000      -- a frame with more records than this is read as a stream (DoBigFrame)
+local CHUNK = 2000              -- a stream looks at the clock every this many records
+local ORDER_SAMPLE = 5000       -- records checked before a frame is read as a stream
 R.MAX_SECONDS = 300
 local MAX_FUNCS = 200
 local TOP_PER_SECOND = 3
@@ -174,9 +176,137 @@ local function SecondRow(c, sec)
     return row
 end
 
+-- One record's own time goes to its addon, its function and its second.
+local function Account(c, srow, sec, kind, data, owner, own)
+    if own < 0 then own = 0 end
+    if kind ~= USER_EVENT then
+        local key = owner or (kind == GARBAGE and R.GC or R.GAME)
+        Slot(c.addons, key).incl = Slot(c.addons, key).incl + own
+        srow.addons[key] = (srow.addons[key] or 0) + own
+        srow.lua = srow.lua + own
+        c.total = c.total + own
+    end
+    if kind == CLOSURE then
+        local cl = Closure(data)
+        local a = Slot(c.addons, cl.addon)
+        a.own = a.own + own
+        local f = c.funcs[data]
+        if not f then
+            f = { c = cl, calls = 0, own = 0 }
+            c.funcs[data] = f
+        end
+        f.calls = f.calls + 1
+        f.own = f.own + own
+        srow.fns[data] = (srow.fns[data] or 0) + own
+    elseif kind == CFUNCTION then
+        local fkey = "f" .. data .. "|" .. tostring(owner or R.GAME)
+        local f = c.funcs[fkey]
+        if not f then
+            f = { cname = CFunction(data), owner = owner or R.GAME, calls = 0, own = 0 }
+            c.funcs[fkey] = f
+        end
+        f.calls = f.calls + 1
+        f.own = f.own + own
+        srow.fns[fkey] = (srow.fns[fkey] or 0) + own
+    elseif kind == GARBAGE then
+        local a = Slot(c.addons, R.GC)
+        a.own = a.own + own
+    elseif kind == USER_EVENT then
+        if GetScriptProfilerUserEventInfo(data) == ARRIVED then c.arrived = sec end
+    end
+end
+
+-- A frame starts: the frame before ends where this one starts, and the frame joins its second.
+local function OpenFrame(c, fStart)
+    if not c.t0 then c.t0 = fStart end
+    if c.lastStart then
+        local long = fStart - c.lastStart
+        local prev = SecondRow(c, SecondOf(c, c.lastStart))
+        if long > prev.long then prev.long = long end
+    end
+    c.lastStart = fStart
+    local sec = SecondOf(c, fStart)
+    local srow = SecondRow(c, sec)
+    srow.frames = srow.frames + 1
+    return srow, sec
+end
+
+-- 2026.12.23.02 (full review F1: a frame with more than 150,000 records was cut off without a
+-- word, and the load frame of a login recording is exactly such a frame). A big frame is read
+-- as a stream: one pass with a small stack of the calls that are still open, so nothing of the
+-- frame is held and it can pause after any record. A record's own time is known when it leaves
+-- the stack. This needs a caller to come before the calls it made; the first records of the
+-- frame are checked for that, and if it does not hold the frame is cut as before and the run
+-- says so.
+local sRec, sKind, sData, sOwner, sOwn = {}, {}, {}, {}, {}
+
+local function OrderHolds(fi, n)
+    for i = 1, math.min(n, ORDER_SAMPLE) do
+        local _, _, _, parent = GetScriptProfilerRecordInfo(fi, i)
+        if parent and parent >= i then return false end
+    end
+    return true
+end
+
+-- Returns true when the frame is done, false when it goes on in the next step.
+local function DoBigFrame(c, fi, n)
+    local b = c.big
+    if not b then
+        local _, startNS = GetScriptProfilerRecordInfo(fi, 1)
+        local srow, sec = OpenFrame(c, startNS)
+        b = { i = 1, sp = 0, srow = srow, sec = sec, fEnd = startNS }
+        c.big = b
+    end
+    local srow, sec, sp, i, fEnd = b.srow, b.sec, b.sp, b.i, b.fEnd
+    while i <= n do
+        local data, startNS, endNS, parent, kind = GetScriptProfilerRecordInfo(fi, i)
+        local dur = endNS - startNS
+        if endNS > fEnd then fEnd = endNS end
+        -- the calls that ended before this one began leave the stack
+        while sp > 0 and sRec[sp] ~= parent do
+            Account(c, srow, sec, sKind[sp], sData[sp], sOwner[sp] or nil, sOwn[sp])
+            sp = sp - 1
+        end
+        local owner = false
+        if sp > 0 then
+            owner = sOwner[sp]
+            sOwn[sp] = sOwn[sp] - dur
+        elseif parent then
+            c.loose = c.loose + 1   -- its caller was not open: counted as a call of its own
+        end
+        if kind == CLOSURE then
+            local addon = Closure(data).addon
+            if addon ~= R.GAME then owner = addon end
+        end
+        sp = sp + 1
+        sRec[sp], sKind[sp], sData[sp], sOwner[sp], sOwn[sp] = i, kind, data, owner, dur
+        i = i + 1
+        if i % CHUNK == 0 and GetGameTimeMilliseconds() >= c.untilMs then break end
+    end
+    if i <= n then
+        b.i, b.sp, b.fEnd = i, sp, fEnd
+        return false
+    end
+    while sp > 0 do
+        Account(c, srow, sec, sKind[sp], sData[sp], sOwner[sp] or nil, sOwn[sp])
+        sp = sp - 1
+    end
+    c.lastEnd = fEnd
+    c.records = c.records + n
+    c.big = nil
+    return true
+end
+
 local function DoFrame(c, fi)
-    local n = math.min(GetScriptProfilerFrameNumRecords(fi), MAX_RECORDS)
-    if n == 0 then return end
+    local n = GetScriptProfilerFrameNumRecords(fi)
+    if n == 0 then return true end
+    if n > MAX_RECORDS then
+        if c.big then return DoBigFrame(c, fi, n) end
+        if c.order == nil then c.order = OrderHolds(fi, n) end
+        if c.order then return DoBigFrame(c, fi, n) end
+        c.cut = c.cut + 1
+        n = MAX_RECORDS
+    end
     local fStart, fEnd
     for i = 1, n do
         local index, startNS, endNS, parent, kind = GetScriptProfilerRecordInfo(fi, i)
@@ -192,17 +322,8 @@ local function DoFrame(c, fi)
         if p and p >= 1 and p <= n then rOwnTime[p] = rOwnTime[p] - rDur[i] end
     end
 
-    if not c.t0 then c.t0 = fStart end
-    -- the frame before ends where this one starts
-    if c.lastStart then
-        local long = fStart - c.lastStart
-        local prev = SecondRow(c, SecondOf(c, c.lastStart))
-        if long > prev.long then prev.long = long end
-    end
-    c.lastStart, c.lastEnd = fStart, fEnd
-    local sec = SecondOf(c, fStart)
-    local srow = SecondRow(c, sec)
-    srow.frames = srow.frames + 1
+    local srow, sec = OpenFrame(c, fStart)
+    c.lastEnd = fEnd
 
     for i = 1, n do
         -- the addon that owns this record: the nearest addon function up the chain of callers
@@ -219,47 +340,10 @@ local function DoFrame(c, fi)
             j, depth = p, depth + 1
         end
         rOwn[i] = owner or false
-
-        local kind, own = rKind[i], rOwnTime[i]
-        if own < 0 then own = 0 end
-        if kind ~= USER_EVENT then
-            local key = owner or (kind == GARBAGE and R.GC or R.GAME)
-            Slot(c.addons, key).incl = Slot(c.addons, key).incl + own
-            srow.addons[key] = (srow.addons[key] or 0) + own
-            srow.lua = srow.lua + own
-            c.total = c.total + own
-        end
-        if kind == CLOSURE then
-            local cl = Closure(rIdx[i])
-            local a = Slot(c.addons, cl.addon)
-            a.own = a.own + own
-            local fkey = rIdx[i]
-            local f = c.funcs[fkey]
-            if not f then
-                f = { c = cl, calls = 0, own = 0 }
-                c.funcs[fkey] = f
-            end
-            f.calls = f.calls + 1
-            f.own = f.own + own
-            srow.fns[fkey] = (srow.fns[fkey] or 0) + own
-        elseif kind == CFUNCTION then
-            local fkey = "f" .. rIdx[i] .. "|" .. tostring(owner or R.GAME)
-            local f = c.funcs[fkey]
-            if not f then
-                f = { cname = CFunction(rIdx[i]), owner = owner or R.GAME, calls = 0, own = 0 }
-                c.funcs[fkey] = f
-            end
-            f.calls = f.calls + 1
-            f.own = f.own + own
-            srow.fns[fkey] = (srow.fns[fkey] or 0) + own
-        elseif kind == GARBAGE then
-            local a = Slot(c.addons, R.GC)
-            a.own = a.own + own
-        elseif kind == USER_EVENT then
-            if GetScriptProfilerUserEventInfo(rIdx[i]) == ARRIVED then c.arrived = sec end
-        end
+        Account(c, srow, sec, rKind[i], rIdx[i], owner or nil, rOwnTime[i])
     end
     c.records = c.records + n
+    return true
 end
 
 local function FuncName(f)
@@ -340,6 +424,11 @@ local function Finish(c)
     run.worst, run.worstFps = worst or 0, worstFps or 0
     run.arrived = c.arrived
     run.records = c.records
+    -- 2026.12.23.02: frames that had to be cut (0 unless the stream check failed), and calls
+    -- of a streamed frame whose caller was not open (0 when the records come in call order)
+    run.cut = c.cut > 0 and c.cut or nil
+    run.loose = c.loose > 0 and c.loose or nil
+    local cut, fight = c.cut, IsUnitInCombat("player") and not IsGameCameraUIModeActive()
     run.titles = {}
     for _, a in ipairs(addons) do run.titles[a.k] = a.t end
     run.addons, run.funcs, run.secs = addons, funcs, secs
@@ -355,20 +444,31 @@ local function Finish(c)
     state = "idle"
     progress = 1
     PT.Msg(GetString(SI_FURYSPERFORMANCETOOLSET_DONE))
-    PT.ShowWindow()
+    if cut > 0 then PT.Msg(S(SI_FURYSPERFORMANCETOOLSET_CUT_FRAMES, cut)) end
+    -- 2026.12.23.02 (full review C9): the window does not open (and take the mouse) in the
+    -- middle of a fight. It opens when the fight is over.
+    if fight then
+        EVENT_MANAGER:RegisterForEvent(NAME .. "Show", EVENT_PLAYER_COMBAT_STATE, function(_, inCombat)
+            if inCombat then return end
+            EVENT_MANAGER:UnregisterForEvent(NAME .. "Show", EVENT_PLAYER_COMBAT_STATE)
+            PT.ShowWindow()
+        end)
+    else
+        PT.ShowWindow()
+    end
     if PT.Refresh then PT.Refresh() end
 end
 
 local function Step()
     local c = count
     local untilMs = GetGameTimeMilliseconds() + BUDGET_MS
+    c.untilMs = untilMs
     repeat
         if c.frame > c.frames then
             Finish(c)
             return
         end
-        DoFrame(c, c.frame)
-        c.frame = c.frame + 1
+        if DoFrame(c, c.frame) then c.frame = c.frame + 1 end
     until GetGameTimeMilliseconds() >= untilMs
     progress = (c.frame - 1) / math.max(1, c.frames)
     if PT.RefreshStatus then PT.RefreshStatus() end
@@ -377,7 +477,7 @@ end
 function R.Count()
     closures, cfuncs = {}, {}
     count = { frame = 1, frames = GetScriptProfilerNumFrames(), addons = {}, funcs = {}, secs = {}, maxSec = 0,
-              total = 0, records = 0 }
+              total = 0, records = 0, cut = 0, loose = 0 }
     EVENT_MANAGER:RegisterForUpdate(NAME .. "Count", 0, Step)
 end
 

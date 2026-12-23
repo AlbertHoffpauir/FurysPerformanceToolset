@@ -118,5 +118,6 @@ SI_FURYSPERFORMANCETOOLSET_GUIDE_3_C = "“对比”把旧录制放在新录制�
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_TITLE = "须知",
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_A = "录制时游戏大约会慢一倍。这是游戏录制器造成的，不是本插件。录制后的统计需要一些时间，并分散在很多帧中完成。",
 SI_FURYSPERFORMANCETOOLSET_GUIDE_4_B = "比本插件更早加载的插件不会出现在重载录制的加载部分里。它们之后做的事都会被记录。",
+SI_FURYSPERFORMANCETOOLSET_CUT_FRAMES = "有 %d 个非常繁忙的帧未能完整读取，因此本次记录的总计偏低。",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end
