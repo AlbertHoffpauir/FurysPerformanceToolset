@@ -7,7 +7,7 @@ local PT = FurysPerformanceToolset
 
 PT.name    = "FurysPerformanceToolset"
 PT.title   = "Fury's Performance Toolset"
-PT.version = "2026.12.23.06"
+PT.version = "2026.12.23.07"
 
 PT.MAX_RUNS = 10
 

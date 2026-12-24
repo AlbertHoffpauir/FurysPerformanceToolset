@@ -62,7 +62,7 @@ function R.Start(seconds, kind, running)
         EVENT_MANAGER:RegisterForUpdate(NAME .. "Stop", seconds * 1000, R.Stop)
         PT.Msg(S(SI_FURYSPERFORMANCETOOLSET_RECORDING_N, seconds))
     end
-    if PT.Refresh then PT.Refresh() end
+    PT.Refresh()
     return true
 end
 
@@ -86,7 +86,7 @@ function R.Stop()
     progress = 0
     PT.Msg(GetString(SI_FURYSPERFORMANCETOOLSET_COUNTING))
     R.Count()
-    if PT.Refresh then PT.Refresh() end
+    PT.Refresh()
 end
 
 -- Names: which addon a file belongs to, and a function's name.
@@ -438,7 +438,7 @@ local function Finish(c)
     else
         PT.ShowWindow()
     end
-    if PT.Refresh then PT.Refresh() end
+    PT.Refresh()
 end
 
 local function Step()
@@ -453,7 +453,7 @@ local function Step()
         if DoFrame(c, c.frame) then c.frame = c.frame + 1 end
     until GetGameTimeMilliseconds() >= untilMs
     progress = (c.frame - 1) / math.max(1, c.frames)
-    if PT.RefreshStatus then PT.RefreshStatus() end
+    PT.RefreshStatus()
 end
 
 function R.Count()
