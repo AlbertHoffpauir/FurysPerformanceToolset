@@ -275,6 +275,22 @@ local function DoBigFrame(c, fi, n)
     return true
 end
 
+-- The addon that owns record i: the nearest addon function up the chain of callers.
+local function OwnerOf(i, n)
+    local j, depth = i, 0
+    while j and depth < 256 do
+        local cached = rOwn[j]
+        if cached ~= nil then return cached end
+        if rKind[j] == CLOSURE then
+            local a = Closure(rIdx[j]).addon
+            if a ~= R.GAME then return a end
+        end
+        local p = rPar[j]
+        if p and (p < 1 or p > n) then p = nil end
+        j, depth = p, depth + 1
+    end
+end
+
 local function DoFrame(c, fi)
     local n = GetScriptProfilerFrameNumRecords(fi)
     if n == 0 then return true end
@@ -304,19 +320,7 @@ local function DoFrame(c, fi)
     c.lastEnd = fEnd
 
     for i = 1, n do
-        -- the addon that owns this record: the nearest addon function up the chain of callers
-        local j, owner, depth = i, nil, 0
-        while j and depth < 256 do
-            local cached = rOwn[j]
-            if cached ~= nil then owner = cached break end
-            if rKind[j] == CLOSURE then
-                local a = Closure(rIdx[j]).addon
-                if a ~= R.GAME then owner = a break end
-            end
-            local p = rPar[j]
-            if p and (p < 1 or p > n) then p = nil end
-            j, depth = p, depth + 1
-        end
+        local owner = OwnerOf(i, n)
         rOwn[i] = owner or false
         Account(c, srow, sec, rKind[i], rIdx[i], owner or nil, rOwnTime[i])
     end

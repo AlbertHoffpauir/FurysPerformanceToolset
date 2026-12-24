@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.23.05
+- Nothing changes in game. The code that finds which addon owns each recorded call was moved into its own small function so it is easier to read.
+
+## 2026.12.23.04
+- Nothing changes in game. Code comments were shortened.
+
 ## 2026.12.23.03
 - "Record my next login or reload" and "Record a reload" now record from the very start of the load, using the game's own start switch. LibFury and every addon that loads before this one are in the load part now. The switch is put back as soon as that load begins.
 
