@@ -1,5 +1,11 @@
 <GuiXml>
     <Controls>
+        <!-- A column heading: click sorts by it, hover shows what the column is. -->
+        <Label name="FurysPerformanceToolset_Head" mouseEnabled="true" virtual="true">
+            <OnMouseEnter>FurysPerformanceToolset.HeadEnter(self)</OnMouseEnter>
+            <OnMouseExit>FurysPerformanceToolset.Theme.HideTip()</OnMouseExit>
+            <OnMouseUp>if upInside then FurysPerformanceToolset.HeadClicked(self) end</OnMouseUp>
+        </Label>
         <!-- One row of the window's list. Window.lua places and paints the cells for each view. -->
         <Control name="FurysPerformanceToolset_Row" virtual="true" mouseEnabled="true">
             <Dimensions x="900" y="26" />

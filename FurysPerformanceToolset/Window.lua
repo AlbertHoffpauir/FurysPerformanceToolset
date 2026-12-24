@@ -335,9 +335,28 @@ local function DrawChart(run)
 end
 
 -- Building
-local function Label(name, parent, font, color)
+function PT.HeadEnter(head)
+    local col = cols[head.furyIndex]
+    if col and col.tip then PT.Theme.ShowTip(head, col.tip) end
+end
+
+function PT.HeadClicked(head)
+    local col = cols[head.furyIndex]
+    if not col then return end
+    local s = SortOf(ViewOf(R.Shown()))
+    if s.col == col.id then
+        s.desc = not s.desc
+    else
+        s.col, s.desc = col.id, col.num == true
+    end
+    PT.Refresh()
+end
+
+-- template: an XML label to make it from (FurysPerformanceToolset_Head for a column heading).
+local function Label(name, parent, font, color, template)
     local T = PT.Theme
-    local label = WINDOW_MANAGER:CreateControl(name, parent, CT_LABEL)
+    local label = template and WINDOW_MANAGER:CreateControlFromVirtual(name, parent, template)
+        or WINDOW_MANAGER:CreateControl(name, parent, CT_LABEL)
     label:SetFont(T.Font(font or T.FONT_BODY))
     T.Paint(label, color or T.TEXT)
     return label
@@ -437,23 +456,10 @@ local function Build()
     line:SetAnchor(BOTTOMRIGHT, header, BOTTOMRIGHT, 0, 0)
     line:SetHeight(1)
     for i = 1, 6 do
-        local head = Label(NAME .. "Head" .. i, header, T.FONT_HEADER, T.BLUE)
-        head:SetMouseEnabled(true)
+        local head = Label(NAME .. "Head" .. i, header, T.FONT_HEADER, T.BLUE, "FurysPerformanceToolset_Head")
         head:SetHeight(ROW_H)
         head:SetVerticalAlignment(TEXT_ALIGN_CENTER)
         head.furyIndex = i
-        head:SetHandler("OnMouseUp", function(self, button, upInside)
-            if not upInside then return end
-            local col = cols[self.furyIndex]
-            if not col then return end
-            local s = SortOf(ViewOf(R.Shown()))
-            if s.col == col.id then s.desc = not s.desc else s.col, s.desc = col.id, col.num == true end
-            PT.Refresh()
-        end)
-        T.Tip(head, function()
-            local col = cols[head.furyIndex]
-            return col and col.tip
-        end)
         heads[i] = head
     end
 

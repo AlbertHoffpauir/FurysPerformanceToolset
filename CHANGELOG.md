@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.24.03
+- Tidier code, nothing you see changes: long lines are wrapped. The column headers get their mouse handlers from a template.
+
 ## 2026.12.24.02
 - Fixed: the Seconds chart draws again (its second bar had the same name as the second row of buttons since 2026.12.24.01).
 
