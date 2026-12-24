@@ -1,13 +1,4 @@
 -- Fury's Performance Toolset - the window (/fperf).
---
---   [glyph] Fury's Performance Toolset v..  [Start here]               [gear] [X]
---   Recorded   Lua work   Fury addons   Worst second
---   [View ▼] [Run ▼] [Compare with ▼ | Addon ▼] [search]      [Record] [Record a reload] [Export]
---   (Seconds view: a bar per second, its frame rate)
---   the list: every header sorts; the open view, filters and sorting are remembered
---
--- Views: Addons (click a row for its functions), Functions, Seconds (hover a row or bar for the
--- busiest addons of that second). Export copies the open view with tabs between the columns.
 
 local PT = FurysPerformanceToolset
 local R = PT.Rec
@@ -36,9 +27,7 @@ local ticking = false
 local function G(id) return GetString(id) end
 local function F(id, ...) return string.format(GetString(id), ...) end
 
-------------------------------------------------------------------------------
 -- Columns of each view. id = the row's value; num = sorts high first; bar = a share bar.
-------------------------------------------------------------------------------
 local function Columns(view, comparing)
     if view == "functions" then
         return {
@@ -93,10 +82,8 @@ local function SortOf(view)
     return s
 end
 
-------------------------------------------------------------------------------
 -- Rows of each view. A row: cells (the shown texts, by column id), vals (how each sorts),
 -- fury (drawn violet), and what a hover or click needs.
-------------------------------------------------------------------------------
 local function Title(run, key) return (run.titles and run.titles[key]) or key end
 
 local function AddonRows(run, before)
@@ -180,9 +167,7 @@ local function SecondRows(run)
     return rows
 end
 
-------------------------------------------------------------------------------
 -- The list
-------------------------------------------------------------------------------
 local function CellText(row, col) return row.cells[col.id] or "" end
 
 local function SetupRow(control, data)
@@ -266,9 +251,7 @@ function PT.RowClick(control, button, upInside)
     end
 end
 
-------------------------------------------------------------------------------
 -- The chart of the Seconds view: one bar per second, its height the frame rate.
-------------------------------------------------------------------------------
 local function DrawChart(run)
     local T = PT.Theme
     local n = math.min(#run.secs, MAX_BARS)
@@ -311,9 +294,7 @@ local function DrawChart(run)
     end
 end
 
-------------------------------------------------------------------------------
 -- Building
-------------------------------------------------------------------------------
 local function Label(name, parent, font, color)
     local T = PT.Theme
     local label = WINDOW_MANAGER:CreateControl(name, parent, CT_LABEL)
@@ -441,9 +422,7 @@ local function Build()
         G(SI_FURYSPERFORMANCETOOLSET_RECORD_TIP_PLAIN))
 end
 
-------------------------------------------------------------------------------
 -- Filling
-------------------------------------------------------------------------------
 local VIEWS = { "addons", "functions", "seconds" }
 local VIEW_NAMES = { addons = SI_FURYSPERFORMANCETOOLSET_VIEW_ADDONS, functions = SI_FURYSPERFORMANCETOOLSET_VIEW_FUNCTIONS,
                      seconds = SI_FURYSPERFORMANCETOOLSET_VIEW_SECONDS }
@@ -650,9 +629,7 @@ function PT.Refresh()
     PT.RefreshStatus()
 end
 
-------------------------------------------------------------------------------
 -- Export: the open view as text, tabs between the columns.
-------------------------------------------------------------------------------
 local copyReady = false
 local copyEdit
 local function ShowCopy(text)
@@ -703,9 +680,7 @@ function PT.Export()
     ShowCopy(table.concat(out, "\n"))
 end
 
-------------------------------------------------------------------------------
 -- Showing
-------------------------------------------------------------------------------
 function PT.ShowWindow()
     if not win then Build() end
     if win:IsHidden() then SCENE_MANAGER:ShowTopLevel(win) end

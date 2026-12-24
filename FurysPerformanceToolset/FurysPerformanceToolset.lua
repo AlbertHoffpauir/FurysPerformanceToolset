@@ -1,25 +1,13 @@
--- Fury's Performance Toolset
--- Finds what slows your game. It records the game's own script profiler (the same recorder every
--- addon may use), then counts the records in game, a slice per frame: time per addon, per
--- function and per second. The raw records are never saved, so the saved file stays small, and
--- nothing needs an export, a reload or a viewer outside the game.
---
---   Recorder.lua   start and stop the game's recorder, count the records, keep the last 10 runs
---   Window.lua     the window: Addons, Functions and Seconds views, Export
---   Settings.lua   the settings page and the Start here page
---
--- Inspired by ESO Profiler by sirinsidiator and votan. No code of it is used here: this addon
--- talks to the game's recorder directly (StartScriptProfiler and friends).
---
--- This addon's code was written with the assistance of an AI coding assistant (Claude by
--- Anthropic), working from my designs and instructions. License: PolyForm Noncommercial 1.0.0.
+-- Fury's Performance Toolset Finds what slows your game. This addon's code was written with the
+-- assistance of an AI coding assistant (Claude by Anthropic), working from my designs and
+-- instructions. License: PolyForm Noncommercial 1.0.0.
 
 FurysPerformanceToolset = {}
 local PT = FurysPerformanceToolset
 
 PT.name    = "FurysPerformanceToolset"
 PT.title   = "Fury's Performance Toolset"
-PT.version = "2026.12.23.03"
+PT.version = "2026.12.23.04"
 
 PT.MAX_RUNS = 10
 
@@ -58,9 +46,7 @@ function PT.IsFury(folder)
     return folder:find("^Furys") ~= nil or folder == "LibFury"
 end
 
-------------------------------------------------------------------------------
 -- Slash commands: /fperf, and /furyperf.
-------------------------------------------------------------------------------
 local function Help()
     PT.Msg(string.format(GetString(SI_LIBFURY_W_N_VN_COMMANDS_2), PT.title, PT.version))
     for _, id in ipairs({ SI_FURYSPERFORMANCETOOLSET_HELP_MAIN, SI_FURYSPERFORMANCETOOLSET_HELP_RECORD,
@@ -97,12 +83,8 @@ function PT.RecordOrStop()
     if PT.Rec.State() == "recording" then PT.Rec.Stop() else PT.Rec.Start(sv.recordSeconds, "manual") end
 end
 
--- 2026.12.23.03 (full review, Albert: "This is important"): a login recording used to start when
--- this addon loaded, so LibFury and every addon that loads earlier were missing from the load
--- part. The game has its own switch that starts its recorder at the very start of the next UI
--- load (the setting "StartLuaProfilingOnUILoad"). "Record my next login or reload" now sets it,
--- and the load after that takes the running recording over instead of starting one. The switch
--- is put back to off as soon as that load begins, so it never stays on.
+-- A login recording uses the game's own switch ("StartLuaProfilingOnUILoad") so addons that load
+-- earlier are recorded too. The switch is put back to off as soon as that load begins.
 local LOAD_SWITCH = "StartLuaProfilingOnUILoad"
 
 function PT.SetRecordLogin(on)
@@ -119,10 +101,8 @@ function PT.RecordReload()
         end)
 end
 
-------------------------------------------------------------------------------
 -- Start-up. A login recording starts here, as early as this addon loads, so the load itself is in
 -- it. It stops a set time after you arrive in the world.
-------------------------------------------------------------------------------
 local function OnPlayerActivated()
     EVENT_MANAGER:UnregisterForEvent(PT.name, EVENT_PLAYER_ACTIVATED)
     PT.Rec.Arrived()

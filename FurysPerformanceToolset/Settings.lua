@@ -75,9 +75,7 @@ function PT.OpenSettings()
     LibAddonMenu2:OpenToPanel(panel)
 end
 
-------------------------------------------------------------------------------
 -- Start here: one page on how the addon works (LibFury T.StartPage), /fperf start.
-------------------------------------------------------------------------------
 local SECTIONS = {
     { title = SI_FURYSPERFORMANCETOOLSET_GUIDE_1_TITLE, lines = { SI_FURYSPERFORMANCETOOLSET_GUIDE_1_A, SI_FURYSPERFORMANCETOOLSET_GUIDE_1_B } },
     { title = SI_FURYSPERFORMANCETOOLSET_GUIDE_2_TITLE, lines = { SI_FURYSPERFORMANCETOOLSET_GUIDE_2_A, SI_FURYSPERFORMANCETOOLSET_GUIDE_2_B } },

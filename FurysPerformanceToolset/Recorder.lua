@@ -1,19 +1,6 @@
--- Fury's Performance Toolset - the recorder.
---
--- Recording: the game's own script profiler (StartScriptProfiler / StopScriptProfiler). While it
--- runs, a tiny update runs every frame, so every frame holds at least one record and the frames
--- can be counted for the frame rate.
---
--- Counting: after the recorder stops, the records are read a slice per frame (never more than
--- BUDGET_MS of work in one frame, so nothing freezes). Each record has a start, an end and the
--- record that called it. A record's own time is its time minus the time of the records it called.
---   Own time        the own time of an addon's Lua functions (from the file's folder)
---   With game calls its own time plus the own time of everything it called: the game's functions,
---                   the game UI code it called and the garbage collection it set off
---   Game UI         the game's own Lua that no addon called
---   Lua garbage collection   collection steps that no addon's code set off
--- Every record's own time lands in exactly one "With game calls", so those add up to the total.
--- Nothing raw is kept: one run is every addon, the top functions and one row per second.
+-- Fury's Performance Toolset - the recorder. Recording: the game's own script profiler
+-- (StartScriptProfiler / StopScriptProfiler). While it runs, a tiny update runs every frame, so every
+-- frame holds at least one record and the frames can be counted for the frame rate.
 
 local PT = FurysPerformanceToolset
 local R = {}
@@ -49,9 +36,7 @@ local function S(id, ...) return string.format(GetString(id), ...) end
 -- A count in nanoseconds as milliseconds with one decimal.
 local function R1(ms) return math.floor(ms * 10 + 0.5) / 10 end
 
-------------------------------------------------------------------------------
 -- Recording
-------------------------------------------------------------------------------
 -- Runs once every frame while recording. It does nothing: its record marks the frame.
 local function FrameMark() end
 
@@ -104,9 +89,7 @@ function R.Stop()
     if PT.Refresh then PT.Refresh() end
 end
 
-------------------------------------------------------------------------------
 -- Names: which addon a file belongs to, and a function's name.
-------------------------------------------------------------------------------
 local closures = {}     -- record data index -> { name =, where =, addon = }
 local cfuncs = {}       -- record data index -> name
 
@@ -146,9 +129,7 @@ local function Titles()
     return titles
 end
 
-------------------------------------------------------------------------------
 -- Counting
-------------------------------------------------------------------------------
 -- One frame's records, reused for every frame.
 local rIdx, rKind, rDur, rPar, rOwn, rOwnTime = {}, {}, {}, {}, {}, {}
 
@@ -233,13 +214,8 @@ local function OpenFrame(c, fStart)
     return srow, sec
 end
 
--- 2026.12.23.02 (full review F1: a frame with more than 150,000 records was cut off without a
--- word, and the load frame of a login recording is exactly such a frame). A big frame is read
--- as a stream: one pass with a small stack of the calls that are still open, so nothing of the
--- frame is held and it can pause after any record. A record's own time is known when it leaves
--- the stack. This needs a caller to come before the calls it made; the first records of the
--- frame are checked for that, and if it does not hold the frame is cut as before and the run
--- says so.
+-- A big frame is read as a stream: one pass with a small stack of the calls that are still open, so
+-- nothing of the frame is held and it can pause after any record.
 local sRec, sKind, sData, sOwner, sOwn = {}, {}, {}, {}, {}
 
 local function OrderHolds(fi, n)
@@ -426,8 +402,8 @@ local function Finish(c)
     run.worst, run.worstFps = worst or 0, worstFps or 0
     run.arrived = c.arrived
     run.records = c.records
-    -- 2026.12.23.02: frames that had to be cut (0 unless the stream check failed), and calls
-    -- of a streamed frame whose caller was not open (0 when the records come in call order)
+    -- Frames that had to be cut (0 unless the stream check failed), and calls of a streamed frame
+    -- whose caller was not open (0 when the records come in call order)
     run.cut = c.cut > 0 and c.cut or nil
     run.loose = c.loose > 0 and c.loose or nil
     local cut, fight = c.cut, IsUnitInCombat("player") and not IsGameCameraUIModeActive()
@@ -447,8 +423,8 @@ local function Finish(c)
     progress = 1
     PT.Msg(GetString(SI_FURYSPERFORMANCETOOLSET_DONE))
     if cut > 0 then PT.Msg(S(SI_FURYSPERFORMANCETOOLSET_CUT_FRAMES, cut)) end
-    -- 2026.12.23.02 (full review C9): the window does not open (and take the mouse) in the
-    -- middle of a fight. It opens when the fight is over.
+    -- The window does not open (and take the mouse) in the middle of a fight. It opens when the fight
+    -- is over.
     if fight then
         EVENT_MANAGER:RegisterForEvent(NAME .. "Show", EVENT_PLAYER_COMBAT_STATE, function(_, inCombat)
             if inCombat then return end
@@ -483,9 +459,7 @@ function R.Count()
     EVENT_MANAGER:RegisterForUpdate(NAME .. "Count", 0, Step)
 end
 
-------------------------------------------------------------------------------
 -- Saved runs
-------------------------------------------------------------------------------
 function R.Runs() return PT.SV().runs end
 
 function R.Find(id)
