@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.24.02
+- Fixed: the Seconds chart draws again (its second bar had the same name as the second row of buttons since 2026.12.24.01).
+
 ## 2026.12.24.01
 - Record a reload no longer runs the recorder during the load. On a big setup the recorder slowed the load so much that the server dropped the connection (Error 303). Now a stopwatch times each addon's load, and the recording starts when you arrive. The times are in a new Load view.
 - The window's drop-downs and search now sit on two rows. In the Functions view, the Addon drop-down used to cover the Record button.

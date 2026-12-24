@@ -305,7 +305,7 @@ local function DrawChart(run)
         local s = run.secs[i]
         if i <= n and s then
             if not bar then
-                bar = T.Rect(NAME .. "Bar" .. i, chart, T.GOOD, DL_CONTROLS, 1)
+                bar = T.Rect(NAME .. "Second" .. i, chart, T.GOOD, DL_CONTROLS, 1)
                 bar:SetMouseEnabled(true)
                 bar.furyIndex = i
                 T.Tip(bar, function() return SecondTip(R.Shown(), bar.furyIndex) end)
