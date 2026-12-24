@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.23.06
+- Code tidy only: long lines wrapped and crammed lines opened up. Line breaks only; the compiled code is the same. Nothing changes in game.
+
 ## 2026.12.23.05
 - Nothing changes in game. The code that finds which addon owns each recorded call was moved into its own small function so it is easier to read.
 

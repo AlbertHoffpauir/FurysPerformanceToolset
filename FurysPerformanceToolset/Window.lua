@@ -199,7 +199,11 @@ local function SetupRow(control, data)
             label:SetHorizontalAlignment(col.num and TEXT_ALIGN_RIGHT or TEXT_ALIGN_LEFT)
             label:SetText(CellText(row, col))
             local color = T.SUB
-            if i == 1 and row.fury then color = T.VIOLET elseif row.fury then color = T.TEXT end
+            if i == 1 and row.fury then
+                color = T.VIOLET
+            elseif row.fury then
+                color = T.TEXT
+            end
             if col.id == "change" and row.changeColor then color = row.changeColor end
             if col.id == "fps" and row.fpsColor then color = row.fpsColor end
             T.Paint(label, color)
