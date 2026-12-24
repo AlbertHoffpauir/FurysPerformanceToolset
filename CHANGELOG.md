@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.24.01
+- Record a reload no longer runs the recorder during the load. On a big setup the recorder slowed the load so much that the server dropped the connection (Error 303). Now a stopwatch times each addon's load, and the recording starts when you arrive. The times are in a new Load view.
+- The window's drop-downs and search now sit on two rows. In the Functions view, the Addon drop-down used to cover the Record button.
+
 ## 2026.12.23.07
 - Code tidy: four checks for functions that are always there removed. README: the ZeniMax disclaimer the Add-On Terms ask for. Nothing changes in game.
 

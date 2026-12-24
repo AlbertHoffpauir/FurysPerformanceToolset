@@ -24,13 +24,14 @@ Das Addon ist für Tastatur und Maus gemacht. Für den Gamepad-Modus ist es nich
 2. Klicke auf **Aufnehmen** und spiele eine Minute wie gewohnt: öffne die Fenster, die du nutzt, kämpfe, stelle her. Während der Aufnahme läuft das Spiel langsamer. Das ist der Rekorder des Spiels, nicht dieses Addon.
 3. Wenn sie endet, zählt es in jedem Frame ein Stück und zeigt dann das Ergebnis.
 
-Für Ruckeln direkt nach der Anmeldung klicke auf **Neuladen aufnehmen**. Es fragt zuerst, lädt die Oberfläche neu und nimmt das Laden selbst und die erste Minute nach deiner Ankunft auf. Oder schalte **Performance Toolset-Einstellungen > Meinen nächsten Login aufnehmen** ein: Es nimmt deine nächste Anmeldung oder dein nächstes Neuladen einmal auf und schaltet sich dann selbst aus.
+Für Ruckeln direkt nach der Anmeldung klicke auf **Neuladen aufnehmen**. Es fragt zuerst und lädt die Oberfläche neu. Eine Stoppuhr misst, wie lange jedes Addon zum Laden braucht, und die Aufnahme beginnt, sobald du wieder in der Welt bist, und läuft eine Minute. Oder schalte **Performance Toolset-Einstellungen > Meinen nächsten Login aufnehmen** ein: Es macht dasselbe einmal bei deiner nächsten Anmeldung oder deinem nächsten Neuladen und schaltet sich dann selbst aus. Während des Ladens selbst bleibt der Rekorder aus: Bei vielen Addons bremst er das Laden so stark, dass der Server dich trennen kann.
 
 ## Das Fenster
 
 - **Addons**: die eigene Zeit jedes Addons, seine Zeit mit den Spielaufrufen, die es gemacht hat, seine geschäftigste Sekunde und sein Anteil an der ganzen Arbeit. Klicke auf ein Addon, um seine langsamsten Funktionen zu sehen.
 - **Funktionen**: die 200 langsamsten Funktionen der Aufnahme, mit Datei und Zeile. Spielfunktionen stehen bei dem Addon, das sie aufgerufen hat.
 - **Sekunden**: Bildrate, längster Frame, Lua-Arbeit, das geschäftigste Addon und die geschäftigste Funktion jeder Sekunde. Das Diagramm oben zeigt dasselbe; fahre über einen Balken für die geschäftigsten Addons. Eine Anmeldeaufnahme markiert die Sekunde deiner Ankunft.
+- **Laden** (nur bei Neuladen aufnehmen): wie lange jedes Addon zum Laden brauchte, mit einer Stoppuhr gemessen, und der Rest des Ladens, den das Spiel brauchte, bis du in der Welt warst.
 - **Vergleichen mit** stellt eine ältere Aufnahme neben diese, damit du siehst, was eine Änderung bewirkt hat.
 - **Exportieren** kopiert jede Liste als Text, mit Tabulatoren zwischen den Spalten.
 
@@ -41,7 +42,7 @@ Deine letzten 10 Aufnahmen werden behalten.
 - `/fperf` öffnet das Fenster
 - `/fperf record [Sekunden]` nimmt jetzt auf (60 Sekunden ohne Zahl, bis zu 300)
 - `/fperf stop` beendet eine Aufnahme früher
-- `/fperf reload` nimmt das nächste Neuladen und die erste Minute danach auf
+- `/fperf reload` lädt neu, misst die Ladezeit jedes Addons und nimmt dann die erste Minute danach auf
 - `/fperf start` öffnet „Hier starten“
 - `/fperf settings` öffnet die Einstellungen
 
@@ -50,7 +51,7 @@ Unter Steuerung gibt es auch Tasten für das Fenster und für Aufnehmen / Stoppe
 ## Gut zu wissen
 
 - Die Zeiten gelten für die ganze Aufnahme, und das Spiel läuft während der Aufnahme langsamer. Vergleiche Addons miteinander, nicht mit deiner üblichen Bildrate.
-- Addons, die vor diesem geladen werden, fehlen im Ladeteil einer Neuladen-Aufnahme. Alles, was sie danach tun, wird erfasst.
+- Addons, die vor diesem laden (meist Bibliotheken), stehen nicht in der Laden-Liste.
 
 ## Sprachen
 

@@ -40,9 +40,10 @@ local function R1(ms) return math.floor(ms * 10 + 0.5) / 10 end
 -- Runs once every frame while recording. It does nothing: its record marks the frame.
 local function FrameMark() end
 
--- running = true: the game's recorder was started by the game at the very start of this load
--- (a login recording), so it is taken over as it is and not started again.
-function R.Start(seconds, kind, running)
+-- kind "login": the first minute after a reload or login (Record a reload). It starts when you
+-- arrive in the world, never during the load: the recorder slowed the load so much on a big setup
+-- that the server dropped the connection (Error 303). load = the stopwatch times of that load.
+function R.Start(seconds, kind, load)
     if state == "recording" then
         PT.Msg(GetString(SI_FURYSPERFORMANCETOOLSET_ALREADY_RECORDING))
         return false
@@ -52,29 +53,15 @@ function R.Start(seconds, kind, running)
     end
     seconds = zo_clamp(zo_round(seconds or 60), 5, R.MAX_SECONDS)
     state = "recording"
-    run = { time = GetTimeStamp(), kind = kind, want = seconds, fromStart = running == true }
-    if not running then StartScriptProfiler() end
+    run = { time = GetTimeStamp(), kind = kind, want = seconds, load = load }
+    StartScriptProfiler()
+    -- a login recording begins the moment you arrive: mark it for the chart
+    if kind == "login" then RecordScriptProfilerUserEvent(ARRIVED) end
     EVENT_MANAGER:RegisterForUpdate(NAME .. "Mark", 0, FrameMark)
-    if kind == "login" then
-        -- stops `seconds` after you arrive (R.Arrived); this is only a safety for a load that never ends
-        EVENT_MANAGER:RegisterForUpdate(NAME .. "Stop", (seconds + R.MAX_SECONDS) * 1000, R.Stop)
-    else
-        EVENT_MANAGER:RegisterForUpdate(NAME .. "Stop", seconds * 1000, R.Stop)
-        PT.Msg(S(SI_FURYSPERFORMANCETOOLSET_RECORDING_N, seconds))
-    end
+    EVENT_MANAGER:RegisterForUpdate(NAME .. "Stop", seconds * 1000, R.Stop)
+    PT.Msg(S(SI_FURYSPERFORMANCETOOLSET_RECORDING_N, seconds))
     PT.Refresh()
     return true
-end
-
--- You arrived in the world (the first EVENT_PLAYER_ACTIVATED after a load). A login recording
--- marks the moment and stops its set time later.
-function R.Arrived()
-    if state ~= "recording" or run.kind ~= "login" or run.marked then return end
-    run.marked = true
-    RecordScriptProfilerUserEvent(ARRIVED)
-    EVENT_MANAGER:UnregisterForUpdate(NAME .. "Stop")
-    EVENT_MANAGER:RegisterForUpdate(NAME .. "Stop", run.want * 1000, R.Stop)
-    PT.Msg(S(SI_FURYSPERFORMANCETOOLSET_LOGIN_RECORDING, run.want))
 end
 
 function R.Stop()
@@ -414,8 +401,11 @@ local function Finish(c)
     run.titles = {}
     for _, a in ipairs(addons) do run.titles[a.k] = a.t end
     run.addons, run.funcs, run.secs = addons, funcs, secs
+    -- the addons the load stopwatch timed need their titles too
+    for _, a in ipairs(run.load and run.load.addons or {}) do
+        if not run.titles[a.k] then run.titles[a.k] = Title(a.k) end
+    end
     run.version = PT.version
-    run.marked = nil
 
     local runs = PT.SV().runs
     table.insert(runs, 1, run)

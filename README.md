@@ -24,13 +24,14 @@ The addon is made for keyboard and mouse. It is not built or tested for gamepad 
 2. Click **Record** and play as usual for a minute: open the windows you use, fight, craft. While it records, the game runs slower. That is the game's own recorder, not this addon.
 3. When it stops, it counts what it saw a little each frame, then shows the result.
 
-For lag right after you log in, click **Record a reload**. It asks first, reloads the UI, and records the load itself plus the first minute after you arrive. Or turn on **Performance Toolset settings > Record my next login**: it records your next login or reload once, then turns itself off.
+For lag right after you log in, click **Record a reload**. It asks first and reloads the UI. A stopwatch times how long each addon takes to load, and the recording starts once you are back in the world and runs for a minute. Or turn on **Performance Toolset settings > Record my next login**: it does the same for your next login or reload once, then turns itself off. The recorder stays off during the load itself: with many addons it slows the load so much that the server can drop you.
 
 ## The window
 
 - **Addons**: each addon's own time, its time with the game calls it made, its busiest second and its share of all the work. Click an addon to see its slowest functions.
 - **Functions**: the 200 slowest functions of the run, with file and line. Game functions are listed under the addon that called them.
 - **Seconds**: frame rate, longest frame, Lua work, the busiest addon and the busiest function of every second. The chart on top shows the same; hover a bar for the busiest addons. A login run marks the second you arrived.
+- **Load** (Record a reload only): how long each addon took to load, timed with a stopwatch, and the rest of the load the game spent until you were in the world.
 - **Compare with** puts an older run beside this one, so you can see what a change did.
 - **Export** copies any list as text, with tabs between the columns.
 
@@ -41,7 +42,7 @@ Your last 10 runs are kept.
 - `/fperf` opens the window
 - `/fperf record [seconds]` records now (60 seconds when no number is given, up to 300)
 - `/fperf stop` stops a recording early
-- `/fperf reload` records the next reload and the first minute after it
+- `/fperf reload` reloads, times each addon's load, then records the first minute after it
 - `/fperf start` opens Start here
 - `/fperf settings` opens the settings
 
@@ -50,7 +51,7 @@ There are also keys for the window and for Record / stop under Controls.
 ## Good to know
 
 - Times are for the whole recording, and the game runs slower while it records. Compare addons with each other, not with your usual frame rate.
-- Addons that load before this one miss the load part of a reload recording. Everything they do after that is caught.
+- Addons that load before this one (mostly libraries) are not in the Load list.
 
 ## Languages
 

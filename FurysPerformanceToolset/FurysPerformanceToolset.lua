@@ -7,7 +7,7 @@ local PT = FurysPerformanceToolset
 
 PT.name    = "FurysPerformanceToolset"
 PT.title   = "Fury's Performance Toolset"
-PT.version = "2026.12.23.07"
+PT.version = "2026.12.24.01"
 
 PT.MAX_RUNS = 10
 
@@ -16,7 +16,7 @@ local defaults = {
     recordSeconds = 60,    -- the Record button records this long
     recordLogin = false,   -- one time: record the next login or reload, then this turns itself off
     loginSeconds = 60,     -- how long after you arrive a login recording goes on
-    view = "addons",       -- the window's view: addons, functions, seconds
+    view = "addons",       -- the window's view: addons, functions, seconds, load
     runId = nil,           -- the run shown (its time); nil = the newest
     compareId = 0,         -- the run beside it in the Addons view; 0 = none
     addonFilter = "all",   -- the Functions view: one addon's functions, or all
@@ -83,13 +83,8 @@ function PT.RecordOrStop()
     if PT.Rec.State() == "recording" then PT.Rec.Stop() else PT.Rec.Start(sv.recordSeconds, "manual") end
 end
 
--- A login recording uses the game's own switch ("StartLuaProfilingOnUILoad") so addons that load
--- earlier are recorded too. The switch is put back to off as soon as that load begins.
-local LOAD_SWITCH = "StartLuaProfilingOnUILoad"
-
 function PT.SetRecordLogin(on)
     sv.recordLogin = on == true
-    SetCVar(LOAD_SWITCH, on and "1" or "0")
 end
 
 -- "Record a reload": turns on "Record my next login" and offers the reload (never without asking).
@@ -101,11 +96,29 @@ function PT.RecordReload()
         end)
 end
 
--- Start-up. A login recording starts here, as early as this addon loads, so the load itself is in
--- it. It stops a set time after you arrive in the world.
+-- The load stopwatch of a login recording. Every addon that loads after this one gets the time
+-- since the addon before it: its own files plus the start-up work just before it. No recorder runs
+-- during the load. The recording itself starts when you arrive.
+local load
+
+local function OnAnyAddOnLoaded(_, name)
+    if name == PT.name then return end
+    local now = GetGameTimeMilliseconds()
+    load.addons[#load.addons + 1] = { k = name, ms = now - load.last }
+    load.last = now
+end
+
 local function OnPlayerActivated()
     EVENT_MANAGER:UnregisterForEvent(PT.name, EVENT_PLAYER_ACTIVATED)
-    PT.Rec.Arrived()
+    if load then
+        EVENT_MANAGER:UnregisterForEvent(PT.name .. "Load", EVENT_ADD_ON_LOADED)
+        local now = GetGameTimeMilliseconds()
+        load.rest = now - load.last     -- the game's own work from the last addon to the world
+        load.total = now - load.start
+        load.last, load.start = nil, nil
+        PT.Rec.Start(sv.loginSeconds, "login", load)
+        load = nil
+    end
     PT.Theme.Welcome(sv, "welcomed", GetString(SI_FURYSPERFORMANCETOOLSET_WELCOME))
 end
 
@@ -119,10 +132,10 @@ local function OnAddOnLoaded(_, name)
         end
     end
     if sv.recordLogin then
-        -- the game's recorder is already running when its switch was on for this load
-        local running = GetCVar(LOAD_SWITCH) == "1"
         PT.SetRecordLogin(false)   -- one time only: the next login is a normal one again
-        PT.Rec.Start(sv.loginSeconds, "login", running)
+        local now = GetGameTimeMilliseconds()
+        load = { start = now, last = now, addons = {} }
+        EVENT_MANAGER:RegisterForEvent(PT.name .. "Load", EVENT_ADD_ON_LOADED, OnAnyAddOnLoaded)
     end
 
     PT.InitSettings()

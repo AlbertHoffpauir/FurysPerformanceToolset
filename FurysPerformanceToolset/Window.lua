@@ -11,6 +11,7 @@ local ROW_H = 26
 local CHART_H = 110
 local MAX_BARS = R.MAX_SECONDS + 5
 local STATUS_MS = 500
+local ROW2 = 38             -- the second row of drop-downs pushes everything under it down
 
 local win, list, empty, statusLabel, noteLabel, chart
 local stats = {}
@@ -36,6 +37,14 @@ local function Columns(view, comparing)
             { id = "calls", title = G(SI_FURYSPERFORMANCETOOLSET_COL_CALLS), w = 100, num = true },
             { id = "own", title = G(SI_FURYSPERFORMANCETOOLSET_COL_OWN), w = 140, num = true,
               tip = G(SI_FURYSPERFORMANCETOOLSET_COL_OWN_TIP) },
+        }
+    elseif view == "load" then
+        return {
+            { id = "t", title = G(SI_FURYSPERFORMANCETOOLSET_COL_ADDON), w = 440 },
+            { id = "ms", title = G(SI_FURYSPERFORMANCETOOLSET_COL_LOAD), w = 180, num = true,
+              tip = G(SI_FURYSPERFORMANCETOOLSET_COL_LOAD_TIP) },
+            { id = "share", title = G(SI_FURYSPERFORMANCETOOLSET_COL_SHARE), w = 280, num = true, bar = true,
+              tip = G(SI_FURYSPERFORMANCETOOLSET_COL_LOAD_SHARE_TIP) },
         }
     elseif view == "seconds" then
         return {
@@ -70,7 +79,7 @@ local function Columns(view, comparing)
 end
 
 local DEFAULT_SORT = { addons = { col = "incl", desc = true }, functions = { col = "own", desc = true },
-                       seconds = { col = "s", desc = false } }
+                       seconds = { col = "s", desc = false }, load = { col = "ms", desc = true } }
 
 local function SortOf(view)
     local s = PT.SV().sort[view]
@@ -84,6 +93,13 @@ end
 
 -- Rows of each view. A row: cells (the shown texts, by column id), vals (how each sorts),
 -- fury (drawn violet), and what a hover or click needs.
+-- The view a run is shown in: the Load view only for a run that has load times.
+local function ViewOf(run)
+    local view = PT.SV().view
+    if view == "load" and not run.load then return "addons" end
+    return view
+end
+
 local function Title(run, key) return (run.titles and run.titles[key]) or key end
 
 local function AddonRows(run, before)
@@ -132,6 +148,26 @@ local function FunctionRows(run, filter)
             rows[#rows + 1] = row
         end
     end
+    return rows
+end
+
+-- The Load view: the load stopwatch of a Record a reload run, one row per addon it timed and one
+-- for the rest of the load (the game's own work until you were in the world).
+local function LoadRows(run)
+    local T = PT.Theme
+    local rows = {}
+    local load = run.load
+    local total = math.max(load.total or 0, 1)
+    local function Add(key, title, ms)
+        local share = ms / total
+        local row = { key = key, fury = key and PT.IsFury(key), share = share, cells = {}, vals = {} }
+        row.cells.t, row.vals.t = title, title
+        row.cells.ms, row.vals.ms = PT.Ms(ms), ms
+        row.cells.share, row.vals.share = T.Fmt("%.1f%%", share * 100), share
+        rows[#rows + 1] = row
+    end
+    for _, a in ipairs(load.addons) do Add(a.k, Title(run, a.k), a.ms) end
+    Add(nil, G(SI_FURYSPERFORMANCETOOLSET_LOAD_REST), load.rest or 0)
     return rows
 end
 
@@ -231,7 +267,7 @@ function PT.RowEnter(control)
         tip = SecondTip(R.Shown(), row.sec)
     elseif row.tip then
         tip = row.tip
-    elseif PT.SV().view == "addons" then
+    elseif ViewOf(R.Shown()) == "addons" then
         tip = G(SI_FURYSPERFORMANCETOOLSET_ROW_ADDON_TIP)
     end
     if tip then PT.Theme.ShowTip(control, tip) end
@@ -247,7 +283,7 @@ function PT.RowClick(control, button, upInside)
     if not upInside or button ~= MOUSE_BUTTON_INDEX_LEFT then return end
     local row = control.furyRow
     local sv = PT.SV()
-    if row and sv.view == "addons" and row.key then
+    if row and ViewOf(R.Shown()) == "addons" and row.key then
         sv.view = "functions"
         sv.addonFilter = row.key
         search.edit:SetText("")
@@ -351,13 +387,19 @@ local function Build()
     T.FitButton(buttons.reload)
     T.FitButton(buttons.export)
     win.furyBar = bar
+    -- a second row: the compare or addon drop-down and the search (one row was too narrow)
+    local bar2 = WINDOW_MANAGER:CreateControl(NAME .. "Bar2", win, CT_CONTROL)
+    bar2:SetAnchor(TOPLEFT, bar, BOTTOMLEFT, 0, 8)
+    bar2:SetAnchor(TOPRIGHT, bar, BOTTOMRIGHT, 0, 8)
+    bar2:SetHeight(30)
+    win.furyBar2 = bar2
 
     statusLabel = Label(NAME .. "Status", win, T.FONT_SMALL, T.WARN)
-    statusLabel:SetAnchor(TOPLEFT, bar, BOTTOMLEFT, 0, 6)
+    statusLabel:SetAnchor(RIGHT, bar2, RIGHT, 0, 0)
 
     -- the chart (Seconds view)
     chart = WINDOW_MANAGER:CreateControl(NAME .. "Chart", win, CT_CONTROL)
-    chart:SetAnchor(TOPLEFT, win, TOPLEFT, PAD, 186)
+    chart:SetAnchor(TOPLEFT, win, TOPLEFT, PAD, 186 + ROW2)
     chart:SetDimensions(LIST_W, CHART_H)
     local axis = T.Rect(NAME .. "ChartAxis", chart, T.EDGE, DL_CONTROLS, 0)
     axis:SetAnchor(BOTTOMLEFT, chart, BOTTOMLEFT, 50, 1)
@@ -404,7 +446,7 @@ local function Build()
             if not upInside then return end
             local col = cols[self.furyIndex]
             if not col then return end
-            local s = SortOf(PT.SV().view)
+            local s = SortOf(ViewOf(R.Shown()))
             if s.col == col.id then s.desc = not s.desc else s.col, s.desc = col.id, col.num == true end
             PT.Refresh()
         end)
@@ -427,16 +469,20 @@ local function Build()
 end
 
 -- Filling
-local VIEWS = { "addons", "functions", "seconds" }
+local VIEWS = { "addons", "functions", "seconds", "load" }
 local VIEW_NAMES = { addons = SI_FURYSPERFORMANCETOOLSET_VIEW_ADDONS, functions = SI_FURYSPERFORMANCETOOLSET_VIEW_FUNCTIONS,
-                     seconds = SI_FURYSPERFORMANCETOOLSET_VIEW_SECONDS }
+                     seconds = SI_FURYSPERFORMANCETOOLSET_VIEW_SECONDS, load = SI_FURYSPERFORMANCETOOLSET_VIEW_LOAD }
 
 local function FillDrops(run)
     local T = PT.Theme
     local sv = PT.SV()
     local viewChoices = {}
-    for _, v in ipairs(VIEWS) do viewChoices[#viewChoices + 1] = { id = v, label = G(VIEW_NAMES[v]) } end
-    T.SetDrop(drops.view, { prefix = G(SI_FURYSPERFORMANCETOOLSET_VIEW_PREFIX), choices = viewChoices, value = sv.view,
+    for _, v in ipairs(VIEWS) do
+        if v ~= "load" or run.load then
+            viewChoices[#viewChoices + 1] = { id = v, label = G(VIEW_NAMES[v]) }
+        end
+    end
+    T.SetDrop(drops.view, { prefix = G(SI_FURYSPERFORMANCETOOLSET_VIEW_PREFIX), choices = viewChoices, value = ViewOf(run),
         allId = false, tip = G(SI_FURYSPERFORMANCETOOLSET_VIEW_TIP),
         onPick = function(id) sv.view = id PT.Refresh() end })
 
@@ -470,8 +516,8 @@ local function FillDrops(run)
         value = sv.addonFilter, allId = "all", tip = G(SI_FURYSPERFORMANCETOOLSET_ADDON_TIP),
         onPick = function(id) sv.addonFilter = id PT.Refresh() end })
 
-    drops.compare:SetHidden(sv.view ~= "addons" or #compareChoices < 2)
-    drops.addon:SetHidden(sv.view ~= "functions")
+    drops.compare:SetHidden(ViewOf(run) ~= "addons" or #compareChoices < 2)
+    drops.addon:SetHidden(ViewOf(run) ~= "functions")
 end
 
 local function FillStats(run)
@@ -509,8 +555,8 @@ function PT.RefreshStatus()
     PT.Theme.FitButton(buttons.record)
     statusLabel:SetText(text)
     statusLabel:SetHidden(text == "")
-    PT.Theme.LayoutBar(win.furyBar, { drops.view, drops.run, drops.compare, drops.addon, search },
-        { buttons.record, buttons.reload, buttons.export })
+    PT.Theme.LayoutBar(win.furyBar, { drops.view, drops.run }, { buttons.record, buttons.reload, buttons.export })
+    PT.Theme.LayoutBar(win.furyBar2, { drops.compare, drops.addon, search }, {})
 end
 
 local function Tick()
@@ -558,7 +604,7 @@ function PT.Refresh()
     FillStats(run)
     FillDrops(run)
 
-    local view = sv.view
+    local view = ViewOf(run)
     local before = view == "addons" and sv.compareId ~= 0 and R.Find(sv.compareId) or nil
     cols = Columns(view, before ~= nil)
 
@@ -566,7 +612,7 @@ function PT.Refresh()
     local seconds = view == "seconds"
     chart:SetHidden(not seconds)
     if seconds then DrawChart(run) end
-    local top = seconds and (186 + CHART_H + 44) or 174
+    local top = (seconds and (186 + CHART_H + 44) or 174) + ROW2
     win.furyHeader:ClearAnchors()
     win.furyHeader:SetAnchor(TOPLEFT, win, TOPLEFT, PAD, top)
     list:ClearAnchors()
@@ -578,6 +624,8 @@ function PT.Refresh()
         rows = FunctionRows(run, sv.addonFilter)
     elseif seconds then
         rows = SecondRows(run)
+    elseif view == "load" then
+        rows = LoadRows(run)
     else
         rows = AddonRows(run, before)
     end
@@ -626,6 +674,8 @@ function PT.Refresh()
         note = G(SI_FURYSPERFORMANCETOOLSET_NOTE_FUNCTIONS)
     elseif seconds then
         note = G(SI_FURYSPERFORMANCETOOLSET_NOTE_SECONDS)
+    elseif view == "load" then
+        note = G(SI_FURYSPERFORMANCETOOLSET_NOTE_LOAD)
     else
         note = G(before and SI_FURYSPERFORMANCETOOLSET_NOTE_COMPARE or SI_FURYSPERFORMANCETOOLSET_NOTE_ADDONS)
     end
