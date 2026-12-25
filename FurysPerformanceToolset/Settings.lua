@@ -1,5 +1,5 @@
 -- Fury's Performance Toolset - the settings page (Settings > Addons > Fury's Performance Toolset)
--- and the Start here page.
+-- and the Start here guide.
 
 local PT = FurysPerformanceToolset
 
@@ -78,37 +78,67 @@ function PT.OpenSettings()
     LibAddonMenu2:OpenToPanel(panel)
 end
 
--- Start here: one page on how the addon works (LibFury T.StartPage), /fperf start.
-local SECTIONS = {
-    { title = SI_FURYSPERFORMANCETOOLSET_GUIDE_1_TITLE,
-        lines = { SI_FURYSPERFORMANCETOOLSET_GUIDE_1_A, SI_FURYSPERFORMANCETOOLSET_GUIDE_1_B } },
-    { title = SI_FURYSPERFORMANCETOOLSET_GUIDE_2_TITLE,
-        lines = { SI_FURYSPERFORMANCETOOLSET_GUIDE_2_A, SI_FURYSPERFORMANCETOOLSET_GUIDE_2_B } },
-    { title = SI_FURYSPERFORMANCETOOLSET_GUIDE_3_TITLE, lines = { SI_FURYSPERFORMANCETOOLSET_GUIDE_3_A,
-        SI_FURYSPERFORMANCETOOLSET_GUIDE_3_B,
-        SI_FURYSPERFORMANCETOOLSET_GUIDE_3_C } },
-    { title = SI_FURYSPERFORMANCETOOLSET_GUIDE_4_TITLE, lines = { SI_FURYSPERFORMANCETOOLSET_GUIDE_4_A } },
-}
+-- Start here: a short guide in LibFury's guide window, /fperf start.
+local Guide   -- LibFury's guide parts; the theme is made after this file ran
+local walk
 
-local guideReady = false
+local function StepWelcome()
+    return Guide.Welcome(SI_FURYSPERFORMANCETOOLSET_SH1_TITLE, SI_FURYSPERFORMANCETOOLSET_SH1_IDEA, { SI_FURYSPERFORMANCETOOLSET_SH1_2_1,
+        SI_FURYSPERFORMANCETOOLSET_SH1_2_2, SI_FURYSPERFORMANCETOOLSET_SH1_2_3 }, { Guide.Know(SI_FURYSPERFORMANCETOOLSET_SH1_3) })
+end
+
+local function StepRecord()
+    local seconds = Slider("recordSeconds", G(SI_FURYSPERFORMANCETOOLSET_RECORD_SECONDS), G(SI_FURYSPERFORMANCETOOLSET_RECORD_SECONDS_TIP),
+        10, PT.Rec.MAX_SECONDS, 10)
+    seconds.hint = SI_FURYSPERFORMANCETOOLSET_SH2_2
+    return { title = SI_FURYSPERFORMANCETOOLSET_RECORD, idea = SI_FURYSPERFORMANCETOOLSET_SH2_IDEA, controls = {
+        { type = "button", name = G(SI_FURYSPERFORMANCETOOLSET_RECORD), hint = SI_FURYSPERFORMANCETOOLSET_SH2_1,
+          tooltip = G(SI_FURYSPERFORMANCETOOLSET_RECORD_TIP_PLAIN), func = function() PT.RecordOrStop() end },
+        seconds,
+        Guide.Know(SI_FURYSPERFORMANCETOOLSET_SH2_3),
+    } }
+end
+
+local function StepRead()
+    return { title = SI_FURYSPERFORMANCETOOLSET_SH3_TITLE, idea = SI_FURYSPERFORMANCETOOLSET_SH3_IDEA, controls = {
+        Guide.List(SI_FURYSPERFORMANCETOOLSET_SH3_1_1, SI_FURYSPERFORMANCETOOLSET_SH3_1_2, SI_FURYSPERFORMANCETOOLSET_SH3_1_3),
+        { type = "button", name = G(SI_LIBFURY_W_OPEN_THE_WINDOW), hint = SI_FURYSPERFORMANCETOOLSET_SH3_2,
+          tooltip = G(SI_FURYSPERFORMANCETOOLSET_OPEN_TIP), func = function() PT.ShowWindow() end },
+    } }
+end
+
+local function StepCompare()
+    return { title = SI_FURYSPERFORMANCETOOLSET_SH4_TITLE, idea = SI_FURYSPERFORMANCETOOLSET_SH4_IDEA, controls = {
+        Guide.List(SI_FURYSPERFORMANCETOOLSET_SH4_1_1, SI_FURYSPERFORMANCETOOLSET_SH4_1_2, SI_FURYSPERFORMANCETOOLSET_SH4_1_3),
+        Guide.Know(SI_FURYSPERFORMANCETOOLSET_SH4_2),
+    } }
+end
+
+local function StepDone()
+    return { title = SI_LIBFURY_W_YOURE_SET, idea = SI_FURYSPERFORMANCETOOLSET_SH5_IDEA, controls = {
+        Guide.Remember(SI_FURYSPERFORMANCETOOLSET_SH5_1_1, SI_FURYSPERFORMANCETOOLSET_SH5_1_2, SI_FURYSPERFORMANCETOOLSET_SH5_1_3),
+        { type = "button", name = G(SI_LIBFURY_W_OPEN_THE_WINDOW), width = "half", hint = SI_FURYSPERFORMANCETOOLSET_SH5_2,
+          tooltip = G(SI_FURYSPERFORMANCETOOLSET_OPEN_TIP),
+          func = function()
+              PT.HideGuide()
+              PT.ShowWindow()
+          end },
+        { type = "button", name = G(SI_LIBFURY_W_OPEN_SETTINGS), width = "half", hint = SI_FURYSPERFORMANCETOOLSET_SH5_3,
+          tooltip = G(SI_FURYSPERFORMANCETOOLSET_SETTINGS_TIP), func = function() PT.OpenSettings() end },
+    } }
+end
+
 function PT.ShowGuide()
-    local win = FurysPerformanceToolset_StartHere
-    local T = PT.Theme
-    local sections = {}
-    for _, s in ipairs(SECTIONS) do
-        local lines = {}
-        for _, id in ipairs(s.lines) do lines[#lines + 1] = G(id) end
-        sections[#sections + 1] = { title = G(s.title), lines = lines }
+    if not walk then
+        Guide = PT.Theme.Guide
+        walk = PT.Theme.SettingsWindow(nil, {
+            title = string.format("%s: %s", PT.title, G(SI_FURYSPERFORMANCETOOLSET_START_HERE)), version = PT.version, dots = true,
+            steps = { StepWelcome(), StepRecord(), StepRead(), StepCompare(), StepDone() },
+        })
     end
-    T.StartPage(win, G(SI_FURYSPERFORMANCETOOLSET_GUIDE_INTRO), sections)
-    if not guideReady then
-        guideReady = true
-        T.SetTitle(win, PT.title, PT.version)
-        local gear = T.Gear(win, win:GetNamedChild("Close"), PT.OpenSettings, G(SI_FURYSPERFORMANCETOOLSET_SETTINGS_TIP))
-        T.TitleIcons(win, gear)
-    end
+    walk:Show(1)
 end
 
 function PT.HideGuide()
-    SCENE_MANAGER:HideTopLevel(FurysPerformanceToolset_StartHere)
+    if walk then walk:Hide() end
 end

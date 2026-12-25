@@ -16,7 +16,7 @@ nothing needs an export, a reload or a viewer outside the game.
 
   Recorder.lua   start and stop the game's recorder, count the records, keep the last 10 runs
   Window.lua     the window: Addons, Functions and Seconds views, Export
-  Settings.lua   the settings page and the Start here page
+  Settings.lua   the settings page and the Start here guide (five steps in LibFury's guide window)
 
 Inspired by ESO Profiler by sirinsidiator and votan. No code of it is used here: this addon
 talks to the game's recorder directly (StartScriptProfiler and friends).

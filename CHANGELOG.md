@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.25.01
+- New **Start here** guide: 5 steps in plain words instead of one long page, with the Record button and the Seconds to record slider in it. Dots show where you are.
+
 ## 2026.12.24.03
 - Tidier code, nothing you see changes: long lines are wrapped. The column headers get their mouse handlers from a template.
 
