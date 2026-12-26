@@ -1,5 +1,7 @@
 # Fury's Performance Toolset
 
+**Retired.** This addon is now part of [Fury's Quality of Life](https://github.com/AlbertHoffpauir/Fury-s-Quality-of-Life): its Addon checker does the same job. This repository stays as history and gets no more updates.
+
 **English** | [Deutsch](README.de.md) | [Français](README.fr.md) | [Español](README.es.md) | [Русский](README.ru.md) | [日本語](README.jp.md) | [简体中文](README.zh.md)
 
 **AI disclosure:** This addon's code was written with the assistance of AI, working from my designs and direction. I test every release in game on my own characters before it goes up, and I maintain it.

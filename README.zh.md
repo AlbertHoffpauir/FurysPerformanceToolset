@@ -1,5 +1,7 @@
 # Fury's Performance Toolset
 
+**已停用。** 本插件现已并入 [Fury's Quality of Life](https://github.com/AlbertHoffpauir/Fury-s-Quality-of-Life)：其中的插件检查器具有相同的功能。本仓库仅作为历史保留，不再更新。
+
 [English](README.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Español](README.es.md) | [Русский](README.ru.md) | [日本語](README.jp.md) | **简体中文**
 
 **AI 说明：** 本插件的代码是在 AI 的协助下，按照我的设计和要求编写的。每个版本发布前，我都会用自己的角色在游戏中测试，并负责维护。

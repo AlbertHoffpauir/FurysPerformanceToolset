@@ -1,5 +1,7 @@
 # Fury's Performance Toolset
 
+**Retirado.** Este addon ahora forma parte de [Fury's Quality of Life](https://github.com/AlbertHoffpauir/Fury-s-Quality-of-Life): su comprobador de addons hace lo mismo. Este repositorio queda como historial y no recibirá más actualizaciones.
+
 [English](README.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | **Español** | [Русский](README.ru.md) | [日本語](README.jp.md) | [简体中文](README.zh.md)
 
 **Aviso de IA:** el código de este addon se escribió con ayuda de IA, a partir de mis diseños e indicaciones. Pruebo cada versión en el juego con mis propios personajes antes de publicarla, y la mantengo.

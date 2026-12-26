@@ -1,5 +1,7 @@
 # Fury's Performance Toolset
 
+**Больше не развивается.** Этот аддон теперь часть [Fury's Quality of Life](https://github.com/AlbertHoffpauir/Fury-s-Quality-of-Life): то же самое делает его проверка аддонов. Этот репозиторий остаётся как архив и больше не обновляется.
+
 [English](README.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Español](README.es.md) | **Русский** | [日本語](README.jp.md) | [简体中文](README.zh.md)
 
 **Об ИИ:** код этого аддона написан с помощью ИИ по моим замыслам и указаниям. Я проверяю каждую версию в игре на своих персонажах перед выпуском и поддерживаю аддон.
